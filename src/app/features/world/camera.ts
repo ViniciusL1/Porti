@@ -30,20 +30,11 @@ export function connect(
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   function sync() {
     const { palette, night, x, y } = state.light();
-    for (const [key, value] of palette)
-      root.style.setProperty('--' + key, value);
+    for (const [key, value] of palette) root.style.setProperty('--' + key, value);
     root.style.setProperty('--night', String(night));
     const aspect = (1.6 * lake.offsetHeight) / lake.offsetWidth;
-    const compact = matchMedia(
-      '(max-width:760px) and (orientation:portrait)',
-    ).matches;
-    function place(
-      selector: string,
-      x: number,
-      y: number,
-      scale: number,
-      rotation = 0,
-    ) {
+    const compact = matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+    function place(selector: string, x: number, y: number, scale: number, rotation = 0) {
       q(selector).setAttribute(
         'transform',
         `translate(${x} ${y}) scale(${aspect * scale} ${scale}) rotate(${rotation})`,
@@ -66,17 +57,16 @@ export function connect(
   let frame = 0;
   let lastProgress = -1;
   let prepared = false;
+  let wakeAt = -Infinity;
   function paint() {
     frame = 0;
+    if (window.scrollY < wakeAt) return;
     const box = root.getBoundingClientRect();
     const height = camera.offsetHeight;
     const p =
       reduce.matches || box.height <= height
         ? 1
-        : clamp(
-            (Math.min(0, innerHeight - height) - box.top) /
-              (box.height - height),
-          );
+        : clamp((Math.min(0, innerHeight - height) - box.top) / (box.height - height));
 
     const a = reduce.matches ? 1 : segment(p, 0, 0.29);
     const turn = reduce.matches ? 0 : segment(p, 0.4, 0.66);
@@ -95,9 +85,7 @@ export function connect(
           ? 'projects'
           : null;
     sections.farSide.set(visibleSection);
-    sections.inTransit.set(
-      !reduce.matches && !roomReady && !contactReady && box.top <= 0,
-    );
+    sections.inTransit.set(!reduce.matches && !roomReady && !contactReady && box.top <= 0);
     // A mesma medição cobre a aproximação por scroll e os saltos pelo menu.
     if (!prepared && box.top <= innerHeight * 2) {
       dress(root);
@@ -106,14 +94,11 @@ export function connect(
 
     approach.classList.toggle(
       'quiet',
-      box.top > innerHeight ||
-        turn === 1 ||
-        (reduce.matches && box.top < -height),
+      box.top > innerHeight || turn === 1 || (reduce.matches && box.top < -height),
     );
-    ascent.classList.toggle(
-      'quiet',
-      reduce.matches ? box.top + height > innerHeight : turn === 0,
-    );
+    ascent.classList.toggle('quiet', reduce.matches ? box.top + height > innerHeight : turn === 0);
+    // Fora da área de aproximação, a Home não precisa medir o escritório a cada quadro.
+    wakeAt = box.top > innerHeight * 2 ? window.scrollY + box.top - innerHeight * 2 : -Infinity;
     if (p === lastProgress) return;
     lastProgress = p;
     // Two walls meet at a shared edge. Their angle follows the camera's field of view.
@@ -131,9 +116,7 @@ export function connect(
     face(ascent, reduce.matches ? 0 : (turn - 1) * angle);
     approach.style.visibility = turn === 1 ? 'hidden' : '';
     ascent.style.visibility = !reduce.matches && turn === 0 ? 'hidden' : '';
-    jamb.style.opacity = String(
-      Math.min(segment(turn, 0, 0.1), 1 - segment(turn, 0.9, 1)),
-    );
+    jamb.style.opacity = String(Math.min(segment(turn, 0, 0.1), 1 - segment(turn, 0.9, 1)));
     gate.style.setProperty('--water', String(1 - segment(a, 0, 0.55)));
     gate.hidden = a === 1;
     gate.style.setProperty('--deep', String(1 + 2 * a * a));
@@ -141,8 +124,7 @@ export function connect(
     room.inert = !roomReady;
     exit.hidden = b === 1;
     exit.style.transform = 'translateY(' + (-7 + b * 127) + '%) scaleY(1.15)';
-    lake.style.transform =
-      'translateY(' + -18 * (1 - b) + '%) scale(' + (1.32 - 0.32 * b) + ')';
+    lake.style.transform = 'translateY(' + -18 * (1 - b) + '%) scale(' + (1.32 - 0.32 * b) + ')';
     invite.style.opacity = String(clamp((b - 0.56) / 0.38));
     invite.inert = !contactReady;
   }
@@ -151,6 +133,7 @@ export function connect(
   }
   window.addEventListener('scroll', queue, { passive: true, signal });
   function refresh() {
+    wakeAt = -Infinity;
     lastProgress = -1;
     sync();
     queue();
@@ -171,10 +154,10 @@ export function connect(
     { once: true },
   );
   sections.world = {
-    y: (section) =>
-      destination(root, section === 'projects' ? approach : ascent),
+    y: (section) => destination(root, section === 'projects' ? approach : ascent),
     sync: () => {
       cancelAnimationFrame(frame);
+      wakeAt = -Infinity;
       lastProgress = -1;
       paint();
     },

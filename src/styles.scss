@@ -75,6 +75,7 @@ h3 {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
+#stage.travelling .horizon *,
 #stage.away *,
 .hidden-tab * {
   animation-play-state: paused !important;

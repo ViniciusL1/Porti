@@ -1,4 +1,4 @@
-﻿import { cameraTravel, fallStart, dropPose, impactProgress, wavePoints } from './liquid';
+﻿import { cameraTravel, fallStart, dropPose, impactProgress, wavePath, wavePoints } from './liquid';
 describe('Liquid Journey', () => {
   for (const [width, height, landing] of [
     [1440, 900, 0.82],
@@ -21,6 +21,13 @@ describe('Liquid Journey', () => {
       expect(dropPose(impactProgress, stage).x).toBeCloseTo(targetX);
       expect(last).toBeCloseTo(targetY);
       expect(dropPose(0.6, stage)).toEqual(snapshot);
+    });
+    it('fecha a onda e reproduz o contorno na volta', () => {
+      const path = wavePath(0.54, stage);
+      expect(path).toMatch(/^M.+Q.+Z$/);
+      expect(path).not.toContain('NaN');
+      wavePath(0.95, stage);
+      expect(wavePath(0.54, stage)).toBe(path);
     });
     it('acompanha a gota sem deslocar a Home durante a convergência', () => {
       const start = dropPose(fallStart, stage);

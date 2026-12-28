@@ -50,15 +50,15 @@
     display: none;
   }
 }
-.horizon::after {
-  content: '';
+#shore {
   position: absolute;
   inset: auto 0 -1px;
   height: 8%;
   pointer-events: none;
-  opacity: var(--shore, 0);
+  opacity: 0;
   background: linear-gradient(transparent, #161928);
 }
 #drop {
+  fill: var(--title);
   filter: drop-shadow(0 0 7px #fff0cc45);
 }

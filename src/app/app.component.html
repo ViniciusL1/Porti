@@ -3,7 +3,10 @@
   <div id="track">
     <section id="stage" tabindex="-1" [attr.aria-label]="text().intro">
       <div id="world">
-        <div class="horizon"><app-home /></div>
+        <div class="horizon">
+          <app-home />
+          <div id="shore" aria-hidden="true"></div>
+        </div>
         <svg
           class="plane depths"
           aria-hidden="true"

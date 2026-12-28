@@ -6,6 +6,7 @@ interface Stop {
   color: string;
   el?: HTMLElement;
   pin?: SVGGElement;
+  arrival?: number;
 }
 const svg = 'http://www.w3.org/2000/svg';
 export function createStory(about: HTMLElement) {
@@ -19,13 +20,11 @@ export function createStory(about: HTMLElement) {
   const perimeter = original.getTotalLength();
   const diver = about.querySelector<HTMLElement>('.diver')!;
   outline.style.strokeDasharray = String(perimeter);
-  const stops = [
-    ...about.querySelectorAll<HTMLElement>('.work li'),
-    find('degree'),
-  ];
+  const stops = [...about.querySelectorAll<HTMLElement>('.work li'), find('degree')];
   let strokes: { path: SVGPathElement; from: number; to: number }[] = [];
   let entries: Stop[] = [];
   let screenHeight = 0;
+  let lastScroll = NaN;
   function relative(el: Element) {
     const rect = el.getBoundingClientRect();
     const origin = about.getBoundingClientRect();
@@ -36,13 +35,7 @@ export function createStory(about: HTMLElement) {
       h: rect.height,
     };
   }
-  function drawBranch(
-    d: string,
-    color: string,
-    from: number,
-    to: number,
-    wide = false,
-  ) {
+  function drawBranch(d: string, color: string, from: number, to: number, wide = false) {
     const path = document.createElementNS(svg, 'path');
     path.setAttribute('d', d);
     path.setAttribute('stroke', color);
@@ -62,6 +55,7 @@ export function createStory(about: HTMLElement) {
     strokes.push({ path, from, to });
   }
   function measure(width: number, height: number) {
+    lastScroll = NaN;
     screenHeight = height;
     const mobile =
       getComputedStyle(intro).flexDirection === 'column' &&
@@ -114,8 +108,7 @@ export function createStory(about: HTMLElement) {
       last = entries[entries.length - 2],
       school = entries[entries.length - 1];
     const junction: Point = [c, forkY];
-    const convergence =
-      relative(about.querySelector<HTMLElement>('.skills')!).y - 115;
+    const convergence = relative(about.querySelector<HTMLElement>('.skills')!).y - 115;
     function segment(
       [ax, ay]: Point,
       [bx, by]: Point,
@@ -163,26 +156,12 @@ export function createStory(about: HTMLElement) {
       segment(junction, point(first), -31, honey, 15, reach(first.y));
       segment(junction, point(school), 47, jade, 15, reach(school.y));
       segment(point(last), join, 14, honey, reach(last.y), reach(convergence));
-      segment(
-        point(school),
-        join,
-        38,
-        jade,
-        reach(school.y),
-        reach(convergence),
-      );
+      segment(point(school), join, 38, jade, reach(school.y), reach(convergence));
     }
     for (let i = 1; i < entries.length - 1; i++) {
       const a = entries[i - 1],
         b = entries[i];
-      segment(
-        point(a),
-        point(b),
-        mobile ? -9 : 47,
-        honey,
-        reach(a.y),
-        reach(b.y),
-      );
+      segment(point(a), point(b), mobile ? -9 : 47, honey, reach(a.y), reach(b.y));
     }
     entries.push({ x: c, y: convergence, color: honey });
     for (const entry of entries) {
@@ -206,21 +185,20 @@ export function createStory(about: HTMLElement) {
   function render(progress: number, offset: number, staticView: boolean) {
     const height = screenHeight;
     const scroll = progress < 1 ? (progress - 1) * height * 1.6 : offset;
-    const amount = (a: number, b: number) =>
-      staticView ? 1 : smooth(scroll, a, b);
+    if (lastScroll === scroll) return;
+    lastScroll = scroll;
+    const amount = (a: number, b: number) => (staticView ? 1 : smooth(scroll, a, b));
 
-    outline.style.strokeDashoffset = String(
-      perimeter * (1 - amount(-height * 0.14, 50)),
-    );
+    outline.style.strokeDashoffset = String(perimeter * (1 - amount(-height * 0.14, 50)));
     for (const { path, from, to } of strokes) {
-      path.style.strokeDashoffset = String(
-        1 - amount(from, Math.max(from + 25, to)),
-      );
+      path.style.strokeDashoffset = String(1 - amount(from, Math.max(from + 25, to)));
     }
-    for (const { el, y, pin } of entries) {
+    for (const entry of entries) {
+      const { el, y, pin } = entry;
       const value = amount(y - height * 0.96, y - height * 0.76);
-      if (el?.id === 'degree')
-        diver.style.setProperty('--arrival', String(value));
+      if (entry.arrival === value) continue;
+      entry.arrival = value;
+      if (el?.id === 'degree') diver.style.setProperty('--arrival', String(value));
       if (el) el.style.setProperty('--arrival', String(value));
       if (pin) pin.style.opacity = String(value);
     }

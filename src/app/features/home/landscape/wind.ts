@@ -22,9 +22,15 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
 
     return { x, depth, stems, path };
   });
+  let lastGust = -1;
   function bend(t: number) {
     const gust = Math.pow(Math.max(0, Math.sin(t * 0.35) * 0.73 + Math.sin(t * 0.17) * 0.27), 4);
-    ridges.style.setProperty('--gust', gust.toFixed(2));
+    // Só propague mudanças perceptíveis para a floresta inteira.
+    const gustStep = Math.round(gust * 20);
+    if (gustStep !== lastGust) {
+      ridges.style.setProperty('--gust', String(gustStep / 20));
+      lastGust = gustStep;
+    }
     for (const tuft of tufts) {
       const phase = t * 1.4 - tuft.x * 0.006 + tuft.depth * 1.5;
       const push = (2 + tuft.depth * 5) * (Math.sin(phase) + gust * 2.4);
@@ -47,8 +53,9 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
 
   let frame = 0,
     last = 0;
+  const coarse = matchMedia('(pointer: coarse)');
   function update(now: number) {
-    if (now - last >= 50) {
+    if (now - last >= (coarse.matches ? 75 : 50)) {
       elapsed += Math.min(now - last, 100) / 1000;
       bend(elapsed);
       last = now;
@@ -57,7 +64,8 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (!document.hidden && !reduced.matches && !stage.matches('.away'))
+    last = performance.now();
+    if (!document.hidden && !reduced.matches && !stage.matches('.away, .travelling'))
       frame = requestAnimationFrame(update);
   }
   const observer = new MutationObserver(sync);

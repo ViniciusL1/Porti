@@ -28,14 +28,46 @@ export function dropPose(p: number, { width, height, targetX, targetY }: StageGe
 
   return { x, y, cameraY, scale, stretch, distance };
 }
+// A parte angular da onda é constante. Só a fase da ondulação muda por quadro.
+function directions(count: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i * 2 * Math.PI) / count;
+    return {
+      x: Math.cos(angle),
+      y: Math.sin(angle),
+      phase: 5 * angle,
+      bias: 1 + 0.017 * Math.sin(9 * angle),
+    };
+  });
+}
+const compactWave = directions(48);
+const wideWave = directions(72);
+
 export function wavePoints(expansion: number, { width, targetX, targetY }: StageGeometry) {
   const radius = expansion * Math.hypot(Math.max(targetX, width - targetX), targetY) * 1.13;
-  const points = Array.from({ length: 96 }, (_, i) => {
-    const angle = (i * Math.PI) / 48;
-    const r =
-      radius * (1 + 0.038 * Math.sin(5 * angle + expansion * 4) + 0.017 * Math.sin(9 * angle));
-    return [targetX + r * Math.cos(angle), targetY + r * Math.sin(angle)];
+  const samples = width <= 600 ? compactWave : wideWave;
+  return samples.map(({ x, y, phase, bias }) => {
+    const r = radius * (bias + 0.038 * Math.sin(phase + expansion * 4));
+    return [targetX + r * x, targetY + r * y];
   });
+}
 
-  return points;
+// Curvas quadráticas unem os pontos médios sem quinas, inclusive no fechamento.
+export function wavePath(expansion: number, geometry: StageGeometry) {
+  const points = wavePoints(expansion, geometry);
+  const round = (n: number) => Math.round(n * 10) / 10;
+  const midpoint = (a: number[], b: number[]) =>
+    round((a[0] + b[0]) / 2) + ' ' + round((a[1] + b[1]) / 2);
+  let path = 'M' + midpoint(points[points.length - 1], points[0]) + ' Q';
+  for (let i = 0; i < points.length; i++) {
+    const point = points[i];
+    path +=
+      round(point[0]) +
+      ' ' +
+      round(point[1]) +
+      ' ' +
+      midpoint(point, points[(i + 1) % points.length]) +
+      ' ';
+  }
+  return path + 'Z';
 }

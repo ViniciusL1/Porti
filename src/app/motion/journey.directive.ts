@@ -1,20 +1,14 @@
 ﻿import { Sections } from '../navigation/sections';
-import {
-  afterNextRender,
-  DestroyRef,
-  Directive,
-  ElementRef,
-  inject,
-  NgZone,
-} from '@angular/core';
+import { afterNextRender, DestroyRef, Directive, ElementRef, inject, NgZone } from '@angular/core';
 import { createStory } from '../features/about/trails';
 import {
   cameraTravel,
   clamp,
   dropPose,
+  fallStart,
   impactProgress,
   smooth,
-  wavePoints,
+  wavePath,
   StageGeometry,
 } from './liquid';
 
@@ -26,9 +20,7 @@ export class JourneyDirective {
     const zone = inject(NgZone);
     const sections = inject(Sections);
     afterNextRender(() =>
-      zone.runOutsideAngular(() =>
-        destroy.onDestroy(connectJourney(root, sections)),
-      ),
+      zone.runOutsideAngular(() => destroy.onDestroy(connectJourney(root, sections))),
     );
   }
 }
@@ -38,6 +30,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = root.querySelector<HTMLElement>('#stage')!;
   const world = root.querySelector<HTMLElement>('#world')!;
+  const shore = root.querySelector<HTMLElement>('#shore')!;
   const landing = root.querySelector<HTMLElement>('#landing')!;
   const track = root.querySelector<HTMLElement>('#track')!;
   const about = root.querySelector<HTMLElement>('#about')!;
@@ -45,20 +38,19 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   const drop = root.querySelector<SVGGElement>('#drop')!;
   const wave = root.querySelector<SVGPathElement>('#wave')!;
   const blob = root.querySelector<SVGPathElement>('#blob')!;
-  const pieces = root.querySelectorAll<HTMLElement>(
-    '#hero span,#hero b,#hero p',
-  );
+  const pieces = root.querySelectorAll<HTMLElement>('#hero span,#hero b,#hero p');
   const story = createStory(about);
   let range = 0;
   let aboutEnd = 0;
+  let trackTop = 0;
   let geometry: StageGeometry;
   let letters: { el: HTMLElement; dx: number; dy: number }[] = [];
   function measure() {
     const width = stage.clientWidth,
       height = stage.clientHeight;
+    trackTop = track.getBoundingClientRect().top + window.scrollY;
     range = track.offsetHeight - height;
-    aboutEnd =
-      about.offsetHeight + (reduced.matches ? track.offsetHeight : range);
+    aboutEnd = about.offsetHeight + (reduced.matches ? track.offsetHeight : range);
     const sourceY = height * 0.46;
     geometry = { width, height, ...story.measure(width, height) };
     landing.style.left = geometry.targetX + 'px';
@@ -80,15 +72,20 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   let previous = -1;
   let lastTime = 0;
   let frame = 0;
+  let settleTimer = 0;
+  let shoreOpacity = -1;
+  let shapeDistance = -1;
+  function settle() {
+    settleTimer = 0;
+    stage.classList.remove('travelling');
+    if (previous > impactProgress && previous < 1) about.classList.add('onscreen');
+  }
+
   function render(force = false) {
     const { height } = geometry;
-    const offset = -track.getBoundingClientRect().top;
+    const offset = window.scrollY - trackTop;
     const target =
-      !reduced.matches && range
-        ? offset >= range - 0.5
-          ? 1
-          : clamp(offset / range)
-        : 0;
+      !reduced.matches && range ? (offset >= range - 0.5 ? 1 : clamp(offset / range)) : 0;
     const staticView = reduced.matches;
     // Amortece os passos da roda sem interceptar a rolagem nativa.
     // Uma nova posição de scroll substitui imediatamente o destino anterior.
@@ -96,38 +93,37 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const elapsed = lastTime ? now - lastTime : 16;
     const pending = previous - target;
     const easing =
-      !force &&
-      !staticView &&
-      offset >= 0 &&
-      offset <= range &&
-      Math.abs(pending) * range > 0.25;
+      !force && !staticView && offset >= 0 && offset <= range && Math.abs(pending) * range > 0.25;
     const p = easing ? target + pending * Math.exp(-elapsed / 48) : target;
     lastTime = easing ? now : 0;
     if (easing) schedule();
     const away = staticView ? offset >= height : p === 1;
     stage.classList.toggle('away', away);
+    // Uma sequência de scroll congela o fundo na fase atual, sem reiniciar suas animações.
+    if (p !== previous || force || stage.classList.contains('travelling')) {
+      if (settleTimer) window.clearTimeout(settleTimer);
+      settleTimer = 0;
+      const moving = !staticView && p > 0 && p < 1 && !force;
+      stage.classList.toggle('travelling', moving);
+      if (moving && !easing) settleTimer = window.setTimeout(settle, 220);
+    }
     sections.insideLake.set(staticView ? offset >= height * 0.55 : p >= 0.86);
-    const inAbout =
-      offset < aboutEnd && (staticView ? offset > 0 : p > impactProgress);
-    about.classList.toggle('onscreen', inAbout);
+    const inAbout = offset < aboutEnd && (staticView ? offset > 0 : p > impactProgress);
+    about.classList.toggle('onscreen', inAbout && !stage.classList.contains('travelling'));
     if (!force && !inAbout && previous === p) return;
-    if (
-      force ||
-      staticView ||
-      p >= impactProgress ||
-      previous >= impactProgress
-    )
+    if (force || staticView || p >= impactProgress || previous >= impactProgress)
       story.render(p, offset - range, staticView);
     if (!force && previous === p) return;
-    const previousLettersVisible = previous < 0.36;
+    const before = previous;
     previous = p;
-    about.style.visibility =
-      staticView || p > impactProgress ? 'visible' : 'hidden';
-    about.inert = !staticView && p < 1;
-    about.style.transform =
-      staticView || p === 1 ? '' : 'translateY(' + (offset - range) + 'px)';
-    cue.style.opacity = String(1 - smooth(p, 0, 0.1));
-    if (force || p < 0.36 || previousLettersVisible)
+    if (force || p > impactProgress || before > impactProgress) {
+      about.style.visibility = staticView || p > impactProgress ? 'visible' : 'hidden';
+      const locked = !staticView && p < 1;
+      if (about.inert !== locked) about.inert = locked;
+      about.style.transform = staticView || p === 1 ? '' : 'translateY(' + (offset - range) + 'px)';
+    }
+    if (force || p < 0.1 || before < 0.1) cue.style.opacity = String(1 - smooth(p, 0, 0.1));
+    if (force || p < 0.36 || before < 0.36)
       letters.forEach(({ el, dx, dy }, i) => {
         const t = smooth(p, (i % 4) * 0.012, 0.315 + (i % 4) * 0.012);
         el.style.transform =
@@ -144,31 +140,37 @@ function connectJourney(root: HTMLElement, sections: Sections) {
 
     const { x, y, cameraY, scale, stretch, distance } = dropPose(p, geometry);
     world.style.transform = cameraY ? `translate3d(0, ${-cameraY}px, 0)` : '';
-    world.style.setProperty('--shore', String(smooth(p, 0.37, 0.46)));
+    const nextOpacity = smooth(p, fallStart, 0.46);
+    if (nextOpacity !== shoreOpacity) {
+      shoreOpacity = nextOpacity;
+      shore.style.opacity = String(shoreOpacity);
+    }
     landing.style.opacity = String(1 - smooth(p, impactProgress, 0.76));
     drop.setAttribute(
       'transform',
       `translate(${x} ${y}) scale(${scale / stretch} ${scale * stretch})`,
     );
-    drop.setAttribute('fill', 'var(--title)');
-    const tip = 30 + distance * 14;
-    const shoulder = 17 - distance * 13;
-    blob.setAttribute(
-      'd',
-      `M0 -${tip} C${shoulder} -30 30 -17 30 0 C30 16.57 16.57 30 0 30 C-16.57 30 -30 16.57 -30 0 C-30 -17 -${shoulder} -30 0 -${tip}Z`,
-    );
+
+    if (distance !== shapeDistance) {
+      shapeDistance = distance;
+      const tip = 30 + distance * 14;
+      const shoulder = 17 - distance * 13;
+      blob.setAttribute(
+        'd',
+        `M0 -${tip} C${shoulder} -30 30 -17 30 0 C30 16.57 16.57 30 0 30 C-16.57 30 -30 16.57 -30 0 C-30 -17 -${shoulder} -30 0 -${tip}Z`,
+      );
+    }
+    if (!force && p <= impactProgress && before <= impactProgress) return;
     const expansion = smooth(p, impactProgress, 1);
-    wave.style.visibility =
-      expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
+    wave.style.visibility = expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
     if (expansion === 0 || expansion === 1) {
       about.style.clipPath = 'none';
       return;
     }
 
-    const points = wavePoints(expansion, geometry);
-    wave.setAttribute('d', 'M' + points.join(' L') + 'Z');
-    about.style.clipPath =
-      'polygon(' + points.map(([x, y]) => x + 'px ' + y + 'px').join(',') + ')';
+    const path = wavePath(expansion, geometry);
+    wave.setAttribute('d', path);
+    about.style.clipPath = 'path("' + path + '")';
   }
 
   function schedule() {
@@ -196,6 +198,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   };
   return () => {
     sections.journey = undefined;
+    window.clearTimeout(settleTimer);
     controller.abort();
     observer.disconnect();
     cancelAnimationFrame(frame);
