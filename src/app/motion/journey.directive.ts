@@ -9,6 +9,7 @@ import {
   impactProgress,
   smooth,
   wavePath,
+  waveRadius,
   StageGeometry,
 } from './liquid';
 
@@ -27,6 +28,9 @@ export class JourneyDirective {
 function connectJourney(root: HTMLElement, sections: Sections) {
   const controller = new AbortController();
   const signal = controller.signal;
+  // Celulares e tablets usam um recorte circular, mais barato que path().
+  const touch = matchMedia('(pointer: coarse)');
+  let resizeTimer = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = root.querySelector<HTMLElement>('#stage')!;
   const world = root.querySelector<HTMLElement>('#world')!;
@@ -164,7 +168,17 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const expansion = smooth(p, impactProgress, 1);
     wave.style.visibility = expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
     if (expansion === 0 || expansion === 1) {
+      about.classList.remove('revealing');
       about.style.clipPath = 'none';
+      return;
+    }
+    about.classList.add('revealing');
+
+    if (touch.matches) {
+      const r = Math.round(waveRadius(expansion, geometry));
+      const { targetX: cx, targetY: cy } = geometry;
+      wave.setAttribute('d', `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`);
+      about.style.clipPath = `circle(${r}px at ${cx}px ${cy}px)`;
       return;
     }
 
@@ -183,7 +197,11 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   window.addEventListener('scroll', schedule, { passive: true, signal });
   reduced.addEventListener('change', measure, { signal });
   document.fonts.addEventListener('loadingdone', measure, { signal });
-  const observer = new ResizeObserver(measure);
+  // A barra do navegador móvel redimensiona durante o scroll: meça só quando estabilizar.
+  const observer = new ResizeObserver(() => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(measure, 160);
+  });
   observer.observe(stage);
   observer.observe(about);
   measure();
@@ -199,6 +217,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   return () => {
     sections.journey = undefined;
     window.clearTimeout(settleTimer);
+    window.clearTimeout(resizeTimer);
     controller.abort();
     observer.disconnect();
     cancelAnimationFrame(frame);

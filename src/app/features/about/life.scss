@@ -96,3 +96,13 @@
     opacity: 1 !important;
   }
 }
+
+@media (pointer: coarse) {
+  // Durante a onda, não pinta o que está fora da primeira dobra nem efeitos sutis.
+  #about.revealing .journeys,
+  #about.revealing .bank,
+  #about.revealing #fireflies,
+  #about.revealing:after {
+    visibility: hidden;
+  }
+}

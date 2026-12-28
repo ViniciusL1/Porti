@@ -23,11 +23,13 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
     return { x, depth, stems, path };
   });
   let lastGust = -1;
+  const touch = matchMedia('(pointer: coarse)').matches;
   function bend(t: number) {
     const gust = Math.pow(Math.max(0, Math.sin(t * 0.35) * 0.73 + Math.sin(t * 0.17) * 0.27), 4);
     // Só propague mudanças perceptíveis para a floresta inteira.
     const gustStep = Math.round(gust * 20);
-    if (gustStep !== lastGust) {
+    // No toque, evita recalcular o estilo de todas as árvores.
+    if (!touch && gustStep !== lastGust) {
       ridges.style.setProperty('--gust', String(gustStep / 20));
       lastGust = gustStep;
     }

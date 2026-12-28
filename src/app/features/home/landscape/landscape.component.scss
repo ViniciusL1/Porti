@@ -87,3 +87,9 @@
     animation: none;
   }
 }
+
+// Congela o cenário durante a transição e quando ele está fora da tela.
+:host-context(.travelling) *,
+:host-context(.away) * {
+  animation-play-state: paused !important;
+}

@@ -105,3 +105,16 @@ h1 span {
     font-size: min(15vw, 16svh);
   }
 }
+
+@media (pointer: coarse) {
+  // Blend em tela cheia é recomposto a cada quadro em GPUs móveis.
+  #grain {
+    mix-blend-mode: normal;
+    opacity: 0.04;
+  }
+  #hero p,
+  #hero b,
+  h1 span {
+    will-change: transform;
+  }
+}

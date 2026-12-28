@@ -10,6 +10,7 @@ interface Stop {
 }
 const svg = 'http://www.w3.org/2000/svg';
 export function createStory(about: HTMLElement) {
+  const touch = matchMedia('(pointer: coarse)').matches;
   const find = (id: string) => about.querySelector<HTMLElement>('#' + id)!;
   const intro = about.querySelector<HTMLElement>('.intro')!;
   const anchor = find('impact');
@@ -41,7 +42,7 @@ export function createStory(about: HTMLElement) {
     path.setAttribute('stroke', color);
     path.setAttribute('pathLength', '1');
     bed.append(path.cloneNode());
-    if (wide) {
+    if (wide && !touch) {
       const wash = path.cloneNode() as SVGPathElement;
       wash.setAttribute('stroke', 'var(--jade)');
       wash.setAttribute('stroke-width', '22');

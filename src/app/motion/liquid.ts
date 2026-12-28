@@ -43,8 +43,13 @@ function directions(count: number) {
 const compactWave = directions(48);
 const wideWave = directions(72);
 
-export function wavePoints(expansion: number, { width, targetX, targetY }: StageGeometry) {
-  const radius = expansion * Math.hypot(Math.max(targetX, width - targetX), targetY) * 1.13;
+export function waveRadius(expansion: number, { width, targetX, targetY }: StageGeometry) {
+  return expansion * Math.hypot(Math.max(targetX, width - targetX), targetY) * 1.13;
+}
+
+export function wavePoints(expansion: number, geometry: StageGeometry) {
+  const { width, targetX, targetY } = geometry;
+  const radius = waveRadius(expansion, geometry);
   const samples = width <= 600 ? compactWave : wideWave;
   return samples.map(({ x, y, phase, bias }) => {
     const r = radius * (bias + 0.038 * Math.sin(phase + expansion * 4));
