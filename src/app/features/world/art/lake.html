@@ -1,0 +1,119 @@
+﻿<svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1">
+      <stop stop-color="var(--sky)" />
+      <stop offset=".61" stop-color="var(--haze)" />
+    </linearGradient>
+    <linearGradient id="stillwater" x2=".12" y2="1">
+      <stop stop-color="color-mix(in srgb,var(--haze),var(--mid) 45%)" />
+      <stop offset="1" stop-color="var(--mid)" />
+    </linearGradient>
+    <radialGradient id="ember">
+      <stop stop-color="#ffcd70" stop-opacity=".9" />
+      <stop offset=".28" stop-color="#ef7337" stop-opacity=".5" />
+      <stop offset="1" stop-color="#dc4418" stop-opacity="0" />
+    </radialGradient>
+    <path
+      id="fir"
+      d="M0 0L-2-24L-22-18L-13-34L-20-32L-9-53L-15-49L-4-73L-9-72L0-106L9-71L5-72L17-50L11-52L20-31L12-34L24-18L2-23L2 0Z"
+    />
+    <g id="rush">
+      <path d="M0 0Q-10-60-67-91Q-11-81 0 0Q-6-82 24-128Q11-66 0 0Q22-48 56-53Q21-33 0 0" />
+    </g>
+  </defs>
+  <rect width="1440" height="900" fill="url(#evening)" />
+  <g id="specks" fill="#fff4ce" opacity="var(--night)" />
+  <g id="satellite">
+    <circle r="82" fill="#ffe7a4" opacity=".14" />
+    <circle r="59" fill="#ffedb3" />
+    <circle class="shade" cx="22" cy="-14" r="53" fill="var(--sky)" opacity="var(--night)" />
+  </g>
+  <g class="haze" fill="var(--cloud)" opacity=".8">
+    <use href="#cloud" transform="translate(628 240) scale(.44)" />
+    <use href="#cloud" transform="translate(1110 178) scale(.61)" />
+  </g>
+  <path
+    fill="var(--far)"
+    d="M0 268Q121 201 275 319T678 411C844 350 862 399 951 364C1088 310 1118 183 1302 287L1440 360V565H0Z"
+  />
+  <path
+    id="farcrest"
+    fill="var(--mid)"
+    d="M0 332Q152 289 382 407T754 459Q872 398 979 416C1100 443 1180 284 1300 314Q1407 329 1440 378V578H0Z"
+  />
+  <g id="farwood" fill="var(--mid)" />
+  <path
+    id="headland"
+    fill="#21243c"
+    d="M0 445Q184 394 405 460T799 504Q868 474 947 478T1139 434Q1313 354 1440 392V543H0Z"
+  />
+  <g id="nearwood" fill="#21243c" />
+  <path d="M763 534Q932 517 815 514T882 488L862 492Q748 512 846 517T689 539" fill="var(--light)" />
+  <rect y="532" width="1440" height="368" fill="url(#stillwater)" />
+  <path
+    d="M0 532H1440V590Q1307 640 1164 589Q1083 555 934 586L1031 563Q952 544 786 551L607 587Q312 661 0 597"
+    fill="var(--mid)"
+    opacity=".63"
+  />
+  <g id="reflections" stroke-linecap="round" />
+  <path
+    fill="#202135"
+    d="M0 590Q180 620 318 710T834 729Q975 675 1210 681Q1400 682 1440 610V900H0Z"
+  />
+  <ellipse cx="1000" cy="779" rx="303" ry="56" fill="#453038" />
+  <ellipse class="lamplight" cx="1000" cy="723" rx="244" ry="180" fill="url(#ember)" />
+  <g id="camp" transform="translate(996 753)">
+    <path
+      d="M-60 12L57-13M-55-13L55 16"
+      stroke="#361f29"
+      stroke-width="20"
+      stroke-linecap="round"
+    />
+    <path d="M-60 6L48-18M-55-18L49 8" stroke="#cc6942" stroke-width="4" />
+    <path
+      class="blaze"
+      fill="#f97232"
+      d="M0 0Q-54-3-38-66Q-22-44-23-62Q-29-97 5-130Q1-84 25-73Q38-62 35-46L47-60Q58-4 0 0"
+    />
+    <path class="blaze core" fill="#ffde72" d="M0 0Q-35-9-21-48L-10-30Q0-50-2-82Q52-14 0 0" />
+    <path class="blaze" d="M0 0Q-15-14 4-40Q19-15 13-4" fill="#fff8cb" />
+    <g id="sparks" fill="#ffce78" />
+  </g>
+  <g
+    id="nap"
+    transform="translate(1206 744) rotate(-5)"
+    stroke="#12121f"
+    stroke-width="5"
+    fill="#191822"
+  >
+    <ellipse cy="15" rx="109" ry="20" fill="#131421" />
+    <g class="sleep">
+      <path d="M-55 9Q-71-49 3-58Q80-69 89 0Q32 24-55 9" stroke="#ce8255" />
+      <g transform="translate(-42 -20) rotate(-11)">
+        <path
+          d="M-47-20L-35-64L-14-39Q3-43 16-38L36-64L49-10Q54 34 0 34Q-64 32-47-20Z"
+          stroke="#db8955"
+        />
+        <path d="M-40-29L-34-54L-23-36M25-34L34-54L42-26" stroke="none" fill="#a46967" />
+        <path d="M-36-4Q-25 8-12-3M11-3Q26 8 37-4" fill="none" stroke="#9c7192" stroke-width="3" />
+        <path d="M-6 9H6L0 14" fill="#feac96" stroke="none" />
+      </g>
+    </g>
+    <path
+      d="M77-23Q117 13 48 19T-23 14"
+      fill="none"
+      stroke="#11101e"
+      stroke-width="24"
+      stroke-linecap="round"
+    />
+    <path
+      d="M77-23Q117 13 48 19T-23 14"
+      fill="none"
+      stroke="#252136"
+      stroke-width="16"
+      stroke-linecap="round"
+    />
+  </g>
+  <path fill="#131526" d="M0 718Q135 700 368 798Q659 912 1140 827Q1347 804 1440 715V900H0Z" />
+  <g id="sedges" fill="#15172a" />
+</svg>

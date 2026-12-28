@@ -1,0 +1,44 @@
+﻿<header
+  [class.light]="light()"
+  [class.inner]="!light() && sectionsState.current() !== 'home'"
+  [class.busy]="wipe.busy"
+>
+  <nav [attr.aria-label]="text().menu">
+    @for (id of items; track id) {
+      <a
+        [href]="'#' + anchors[id]"
+        (click)="visit($event, id)"
+        [attr.aria-current]="active() === id ? 'location' : null"
+        >{{ text()[id] }}
+        <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+          <path #indicator pathLength="1" /></svg
+      ></a>
+    }
+  </nav>
+  <div
+    class="language"
+    role="group"
+    [attr.aria-label]="text().languages"
+    [class.english]="i18n.language() === 'en'"
+  >
+    <button
+      aria-label="Português do Brasil"
+      lang="pt-BR"
+      [attr.aria-pressed]="i18n.language() === 'pt'"
+      (click)="change('pt')"
+    >
+      PT
+    </button>
+    <button
+      aria-label="English"
+      lang="en"
+      [attr.aria-pressed]="i18n.language() === 'en'"
+      (click)="change('en')"
+    >
+      EN
+    </button>
+  </div>
+</header>
+<div #wipeLayer class="wipe" aria-hidden="true">
+  <svg class="portrait" viewBox="-82 -72 164 124"><use href="#vih-home" /></svg>
+</div>

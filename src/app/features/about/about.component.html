@@ -1,0 +1,230 @@
+﻿<section id="about" tabindex="-1" aria-labelledby="storyTitle" inert>
+  <app-vih [peeking]="true" [definitionsOnly]="true" /><svg
+    class="definitions"
+    width="0"
+    height="0"
+    aria-hidden="true"
+  >
+    <defs>
+      <path id="leaf" d="M0 0 Q-12-26 14-53 Q28-19 0 0" />
+      <g id="fern">
+        <path d="M0 0Q-9-113 56-193" stroke="currentColor" stroke-width="2.4" fill="none" />
+        <g fill="currentColor">
+          <use href="#leaf" transform="translate(2 -36) rotate(-67) scale(1.1)" />
+          <use href="#leaf" transform="translate(3 -45) rotate(48) scale(1.4)" />
+          <use href="#leaf" transform="translate(6 -66) rotate(-57) scale(1.25)" />
+          <use href="#leaf" transform="translate(11 -86) rotate(54) scale(1.13)" />
+          <use href="#leaf" transform="translate(16 -105) rotate(-52)" />
+          <use href="#leaf" transform="translate(23 -125) rotate(49) scale(.87)" />
+          <use href="#leaf" transform="translate(33 -151) rotate(-39) scale(.79)" />
+          <use href="#leaf" transform="translate(42 -163) rotate(48) scale(.66)" />
+          <use href="#leaf" transform="translate(52 -187) rotate(18) scale(.72)" />
+        </g>
+      </g>
+      <g id="bud">
+        <path d="M0 0Q13-91-31-156" fill="none" stroke="currentColor" stroke-width="2" />
+        <g fill="currentColor">
+          <use href="#leaf" transform="translate(0 -62) rotate(-78) scale(.68)" />
+          <use href="#leaf" transform="translate(-8 -100) rotate(7) scale(.74)" />
+          <use href="#leaf" transform="translate(-16 -126) rotate(-72) scale(.6)" />
+        </g>
+        <g fill="#f5c581">
+          <ellipse cx="-31" cy="-157" rx="6" ry="12" transform="rotate(-24 -31 -157)" />
+          <circle cx="-45" cy="-151" r="5" />
+          <circle cx="-18" cy="-165" r="4" />
+        </g>
+      </g>
+      <g id="bunch">
+        <use href="#fern" transform="rotate(-70) scale(.85)" color="#24525c" />
+        <use href="#fern" class="stem" transform="rotate(-28)" color="#448782" />
+        <use href="#bud" transform="rotate(-26) scale(.94)" color="#85b5a0" />
+        <use href="#fern" transform="rotate(20) scale(.74)" color="#1d464f" />
+        <use href="#bud" transform="rotate(42) scale(.68)" color="#6f9b84" />
+      </g>
+      <clipPath id="portraitCut">
+        <path
+          id="rock"
+          d="M35 207C52 89 131 20 241 25S442 132 418 241C398 332 334 443 201 414S12 362 35 207Z"
+        />
+      </clipPath>
+      <g id="paws">
+        <g fill="#191822" stroke="#100e18" stroke-width="4">
+          <rect x="-54" y="22" width="29" height="25" rx="12" />
+          <rect x="21" y="22" width="29" height="25" rx="12" />
+        </g>
+      </g>
+    </defs>
+  </svg>
+  <div id="fireflies" aria-hidden="true">
+    @for (dot of particles; track $index) {
+      <i
+        [style.left.%]="dot.x"
+        [style.top.%]="dot.y"
+        [style.animation-duration.s]="dot.duration"
+        [style.animation-delay.s]="dot.delay"
+      ></i>
+    }
+  </div>
+  <div class="shore" aria-hidden="true"></div>
+  <svg class="plane currents" aria-hidden="true">
+    <g id="bed"></g>
+    <g id="ink"></g>
+  </svg>
+  <div id="impact" aria-hidden="true"><i></i></div>
+  <header class="intro">
+    <figure id="portrait" [attr.aria-label]="profile.portrait ? profile.name : null">
+      <svg viewBox="0 0 450 450" aria-hidden="true">
+        <image
+          id="picture"
+          [attr.href]="profile.portrait || '/assets/about/inlet.svg'"
+          width="450"
+          height="450"
+          clip-path="url(#portraitCut)"
+          preserveAspectRatio="xMidYMid slice"
+        />
+        <use
+          id="portraitInk"
+          href="#rock"
+          fill="none"
+          stroke="#ffda9c"
+          stroke-opacity=".76"
+          stroke-width="1.5"
+        />
+        <g transform="translate(105 387) rotate(-43) scale(.53)" opacity=".85">
+          <use href="#fern" class="sway" color="#508e84" />
+        </g>
+        <g transform="translate(304 45) rotate(12) scale(.68)">
+          <g class="visitor">
+            <use href="#vih-profile" />
+            <use href="#paws" />
+          </g>
+        </g>
+      </svg>
+    </figure>
+    <div class="summary">
+      <h2 id="storyTitle">
+        {{ text().about }} <em>{{ text().me }}</em>
+      </h2>
+      <p>
+        {{ text().myName }} <strong>{{ text().profession }}</strong> {{ text().summary }}
+        <strong>{{ text().front }}</strong> {{ text().backend }} <strong>{{ text().stack }}</strong>
+      </p>
+      <p>{{ text().first }}</p>
+      <p>{{ text().now }}</p>
+      <address>
+        <a [href]="profile.cv[i18n.language()]">CV ↗</a>
+        @for (link of profile.links; track link.href) {
+          <a [href]="link.href">{{ link.label }} ↗</a>
+        }
+      </address>
+    </div>
+  </header>
+  <div class="journeys">
+    <section class="work" aria-labelledby="workTitle">
+      <h3 id="workTitle">{{ text().experience }}</h3>
+      <ol>
+        <li id="apprentice">
+          <small>2023 — 2024</small>
+          <h4>{{ text().apprentice }}</h4>
+          <p>
+            {{ text().support }}
+          </p>
+        </li>
+        <li id="developer">
+          <small>2025 — {{ text().present }}</small>
+          <h4>{{ text().developer }}</h4>
+          <p>{{ text().dev }}</p>
+        </li>
+      </ol>
+    </section>
+    <section class="academic" aria-labelledby="studyTitle">
+      <h3 id="studyTitle">{{ text().study }}</h3>
+      <div id="degree">
+        <small>{{ text().degree }}</small>
+        <h4>{{ text().cs }}</h4>
+      </div>
+      <svg class="diver" viewBox="0 0 330 190" aria-hidden="true">
+        <defs>
+          <linearGradient id="lens" x2=".3" y2="1">
+            <stop stop-color="#c6fff1" stop-opacity=".55" />
+            <stop offset=".45" stop-color="#59c9c6" stop-opacity=".12" />
+            <stop offset="1" stop-color="#278493" stop-opacity=".5" />
+          </linearGradient>
+          <linearGradient id="fur" x2=".15" y2="1">
+            <stop stop-color="#393652" />
+            <stop offset="1" stop-color="#171826" />
+          </linearGradient>
+        </defs>
+        <g class="swimmer">
+          <g stroke="#0e1120" stroke-width="4" fill="url(#fur)" stroke-linejoin="round">
+            <path
+              class="tail"
+              d="M122 92C67 105 85 41 34 62C21 68 29 79 40 76C71 66 56 127 121 112Z"
+            />
+            <path class="kick" d="M140 112Q132 143 85 155C68 157 68 137 80 135Q111 130 117 111Z" />
+            <path d="M209 85C171 72 102 72 98 108C94 146 167 154 220 120Z" />
+            <path
+              class="paddle"
+              d="M195 117Q229 151 267 134C286 123 273 109 261 114Q235 122 213 100Z"
+            />
+            <path d="M149 126Q142 148 113 159C95 166 89 145 105 140L121 130" />
+            <path d="M173 85Q158 107 177 134L191 130Q175 111 188 84Z" fill="#458d89" />
+            <path
+              class="paddle near"
+              d="M174 119Q190 160 230 161C246 161 248 141 233 139Q209 137 198 112"
+            />
+          </g>
+          <g transform="translate(224 87) rotate(-7)">
+            <use href="#vih-profile" />
+            <path
+              d="M-49 -9H-65V-56Q-65-67-77-67H-81"
+              stroke="#70c9b3"
+              fill="none"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+            <rect x="-87" y="-73" width="13" height="12" rx="3" fill="#ffc17c" />
+            <path
+              d="M-50-8Q-52-23-34-23H34Q52-23 50-8L46 9Q44 23 27 23H17Q10 23 5 12Q0 3-5 12Q-10 23-17 23H-27Q-44 23-46 9Z"
+              fill="url(#lens)"
+              stroke="#8ddfca"
+              stroke-width="5"
+            />
+            <path
+              d="M-38-6L-31-14M-29-8L-24-14M27-6L34-14"
+              stroke="#f7fff0"
+              stroke-width="3"
+              stroke-linecap="round"
+              opacity=".85"
+            />
+          </g>
+          <g fill="#a0eeed" fill-opacity=".12" stroke="#a1e6da" stroke-width="1.4" class="air">
+            <circle cx="285" cy="92" r="5" />
+            <circle cx="297" cy="78" r="8" />
+            <circle cx="286" cy="60" r="3" />
+          </g>
+        </g>
+      </svg>
+    </section>
+    <section class="skills" aria-labelledby="skillsTitle">
+      <h3 id="skillsTitle">{{ text().tech }}</h3>
+      <div class="current-window" id="techList">
+        <div class="current-track">
+          @for (copy of [0, 1]; track copy) {
+            <ul [attr.aria-hidden]="copy ? 'true' : null">
+              @for (skill of profile.skills; track skill) {
+                <li [style.--phase]="-1.7 * $index + 's'">{{ skill }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+  <svg class="bank left" viewBox="-190 -270 390 300" aria-hidden="true">
+    <use href="#bunch" class="sway" />
+  </svg>
+  <svg class="bank right" viewBox="-190 -270 390 300" aria-hidden="true">
+    <use href="#bunch" class="sway" />
+  </svg>
+</section>

@@ -1,0 +1,409 @@
+﻿#expansion {
+  .room {
+    isolation: isolate;
+  }
+  .monitor {
+    container-type: inline-size;
+  }
+  .display {
+    aspect-ratio: 1.6;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #142037;
+    color: #fff1d1;
+    font-size: clamp(13px, 3.5cqw, 18px);
+    line-height: 1.2;
+  }
+  .display button,
+  .display a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    min-height: clamp(40px, 10cqw, 46px);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .display :focus-visible {
+    outline: 2px solid var(--peach);
+    outline-offset: -3px;
+    border-radius: 4px;
+  }
+  .os-bar,
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 2%;
+    padding: 0 3%;
+    color: var(--mint);
+    background: #101a30;
+    flex: none;
+  }
+  .os-bar {
+    justify-content: space-between;
+    min-height: clamp(30px, 9cqw, 42px);
+  }
+  .os-bar strong,
+  .tools span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .os-bar button,
+  .tools button,
+  .os-bar a,
+  .tools a {
+    flex: none;
+    color: var(--peach);
+  }
+  @container (max-width: 270px) {
+    .os-bar {
+      padding-inline: 2px;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .os-bar button,
+    .os-bar a {
+      padding-inline: 3px;
+    }
+  }
+  .tools button {
+    min-width: 40px;
+    font-size: 1.6em;
+  }
+  .tools button[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .tools a {
+    margin-left: auto;
+  }
+  .display .viewport {
+    padding: 0;
+    width: 100%;
+    cursor: zoom-in;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    background: #0c1425;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .display .viewport:focus-visible {
+    outline-offset: -3px;
+  }
+  .viewer {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    max-width: 96vw;
+    max-height: 96dvh;
+  }
+  .viewer::backdrop {
+    background: #080914ed;
+  }
+  .viewer img {
+    display: block;
+    width: min(94vw, 1600px);
+    max-height: calc(94dvh - 52px);
+    object-fit: contain;
+  }
+  .viewer button {
+    display: block;
+    margin: 4px auto;
+    min-height: 44px;
+    padding: 0 18px;
+    color: var(--mint);
+  }
+  .monitor .viewport img {
+    height: 100%;
+    object-fit: contain;
+    aspect-ratio: auto;
+  }
+  .project-library {
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(42%, 115px), 1fr));
+    gap: 10px 2px;
+    align-content: start;
+    padding: 5% 4%;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: #89c8be #142037;
+    background:
+      linear-gradient(#1219365e, #141c37d9),
+      url("/assets/about/lake.svg") center bottom/100% 65% no-repeat,
+      #273b54;
+  }
+  .project-library.scrollable {
+    overscroll-behavior-y: contain;
+  }
+  .display .folder {
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .folder small {
+    font-size: max(11px, 0.84em);
+    color: #c2e0d9;
+    font-weight: 500;
+  }
+  .folder-art {
+    position: relative;
+    width: min(18cqw, 82px);
+    aspect-ratio: 1.24;
+    margin: 8px 0;
+    background: #ebae6d;
+    border-radius: 6px;
+  }
+  .folder-art:before,
+  .folder-art:after {
+    content: "";
+    position: absolute;
+    left: 0;
+    border-radius: 5px;
+  }
+  .folder-art:before {
+    top: -8%;
+    width: 46%;
+    height: 25%;
+    background: inherit;
+  }
+  .folder-art:after {
+    bottom: 0;
+    width: 100%;
+    height: 62%;
+    background: linear-gradient(160deg, #ffdc94, #e99760);
+    box-shadow: inset 0 2px #ffe2b2;
+    transform-origin: bottom;
+    transition: transform 0.22s;
+  }
+  .folder:nth-child(even) .folder-art {
+    background: #659e96;
+  }
+  .folder:nth-child(even) .folder-art:after {
+    background: linear-gradient(155deg, #abeacc, #579e97);
+    box-shadow: inset 0 2px #cef9df;
+  }
+  .monitor .folder-art img {
+    position: absolute;
+    left: 7%;
+    top: 6%;
+    width: 86%;
+    transform: rotate(-4deg);
+    transition: translate 0.22s;
+  }
+  .folder:is(:hover, :focus-visible) img {
+    translate: 0 -17%;
+  }
+  .folder:is(:hover, :focus-visible) .folder-art:after {
+    transform: skew(-8deg) scaleY(0.84);
+  }
+  .slate {
+    position: relative;
+  }
+  .chalk.writing {
+    header,
+    .goal,
+    figcaption,
+    footer {
+      clip-path: inset(0 100% 0 0);
+    }
+    path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+  }
+  .chalk {
+    position: relative;
+    font-size: clamp(14px, min(1.3vw, 2svh), 21px);
+    line-height: 1.36;
+  }
+  .terminal .chalk h2,
+  .sketch figcaption,
+  .note-code {
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    letter-spacing: -0.045em;
+  }
+  .terminal .chalk h2 {
+    font-size: 2.45em;
+    line-height: 1.22;
+    transform: rotate(-2deg);
+    color: var(--mint);
+  }
+  .terminal .chalk p {
+    margin: 0.65em 0;
+  }
+  .terminal .chalk footer {
+    width: 73%;
+  }
+  .chalk footer small {
+    color: var(--peach);
+    font-weight: 650;
+    font-size: 0.9em;
+  }
+  .chalk .goal {
+    color: #ffce98;
+  }
+  .sketch {
+    margin: 0.85em 0;
+    width: 93%;
+  }
+  .terminal .sketch svg {
+    width: 100%;
+    height: auto;
+  }
+  .chalk path {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sketch figcaption {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.96em;
+    color: var(--mint);
+  }
+  .note-code {
+    font-size: 1.65em;
+    color: var(--peach);
+  }
+  .terminal .welcome h2 {
+    margin: 0.5em 0;
+    color: #fff0d3;
+    font-size: clamp(26px, min(3vw, 4.6svh), 58px);
+  }
+  .welcome em {
+    color: var(--mint);
+    position: relative;
+  }
+  .welcome em:after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    bottom: -1px;
+    width: 105%;
+    height: 4px;
+    border-top: 3px solid;
+    border-radius: 50%;
+    transform: rotate(-3deg);
+  }
+  .terminal .arrow {
+    display: block;
+    width: 64%;
+    height: auto;
+  }
+  .arrow path {
+    stroke: #ffc787;
+    stroke-width: 4;
+  }
+  .eraser {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 11%;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 5px;
+    background: linear-gradient(
+      90deg,
+      #a56c47,
+      #ffc583 20%,
+      #bd7946 80%,
+      #764835
+    );
+    box-shadow:
+      0 0 0 4px #766360,
+      10px 0 14px #ffe7bc49;
+  }
+  .slate:after {
+    content: "";
+    position: absolute;
+    bottom: -16px;
+    left: 0;
+    width: 37px;
+    height: 6px;
+    border-radius: 2px;
+    transform: rotate(-2deg);
+  }
+  .slate.empty:after {
+    bottom: -30px;
+  }
+  .slate:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  @media (max-width: 1020px), (max-height: 695px), (min-aspect-ratio: 2/1) {
+    .terminal .chalk footer {
+      width: 100%;
+    }
+    .chalk {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .studio #keyboard {
+      transform: translateY(-42px);
+    }
+    .monitor {
+      width: 76%;
+      max-width: 51svh;
+    }
+    .terminal .arrow {
+      width: 34%;
+      transform: rotate(95deg);
+      position: absolute;
+      top: 22%;
+      right: -5%;
+    }
+    .terminal .chalk {
+      font-size: clamp(14px, 1.85svh, 18px);
+    }
+    .terminal .welcome h2 {
+      font-size: clamp(27px, 7vw, 42px);
+    }
+    .terminal .slate {
+      margin-top: 1em;
+    }
+    .terminal .slate.empty {
+      margin-top: 5svh;
+    }
+    .terminal .sketch {
+      max-width: 290px;
+    }
+    .display button,
+    .display a {
+      min-height: 40px;
+    }
+  }
+  @media (max-height: 740px) and (orientation: portrait) {
+    .studio #keyboard {
+      transform: translateY(-104px);
+    }
+    .terminal .slate {
+      margin: 0;
+    }
+    .terminal .chalk p,
+    .sketch {
+      margin: 0.4em 0;
+    }
+  }
+  @media (max-height: 510px) and (orientation: landscape) {
+    .terminal .chalk p,
+    .sketch {
+      margin: 0.38em 0;
+    }
+    .terminal .chalk h2 {
+      font-size: 2em;
+    }
+  }
+}

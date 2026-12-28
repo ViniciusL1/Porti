@@ -1,0 +1,169 @@
+﻿<div class="monitor">
+  <section
+    class="display"
+    aria-label="Inkvale OS"
+    (keydown.escape)="open(null)"
+  >
+    @if (active(); as project) {
+      <div class="os-bar">
+        <button class="folders" (click)="open(null)">
+          ‹ {{ text().library }}</button
+        ><strong>{{ i18n.project(project.name) }}</strong>
+        @for (link of project.links; track link.href) {
+          <a [href]="link.href" target="_blank" rel="noopener noreferrer"
+            >{{ i18n.project(link.label) }} ↗</a
+          >
+        }
+      </div>
+      @if (screen(); as shot) {
+        <button
+          type="button"
+          class="viewport"
+          [attr.aria-label]="text().enlarge + ' · ' + i18n.project(shot.alt)"
+          aria-haspopup="dialog"
+          (click)="viewer.showModal()"
+        >
+          <img
+            id="preview"
+            [src]="shot.image"
+            [alt]="i18n.project(shot.alt)"
+            [title]="i18n.project(shot.description || shot.name)"
+          />
+        </button>
+        @if (project.screens.length > 1 || shot.href) {
+          <div class="tools">
+            @if (project.screens.length > 1) {
+              <button
+                type="button"
+                [attr.aria-label]="text().prev"
+                [attr.aria-disabled]="index() === 0"
+                (click)="index() > 0 && index.set(index() - 1)"
+              >
+                ‹
+              </button>
+              <span aria-live="polite"
+                >{{ index() + 1 }}/{{ project.screens.length }} ·
+                {{ i18n.project(shot.name) }}</span
+              >
+              <button
+                type="button"
+                [attr.aria-label]="text().next"
+                [attr.aria-disabled]="index() === project.screens.length - 1"
+                (click)="
+                  index() < project.screens.length - 1 && index.set(index() + 1)
+                "
+              >
+                ›
+              </button>
+            }
+            @if (shot.href) {
+              <a [href]="shot.href" (click)="demo($event, shot.href)"
+                >{{ text().view }} ↗</a
+              >
+            }
+          </div>
+        }
+      } @else {
+        <div class="viewport">{{ i18n.project(project.name) }}</div>
+      }
+    } @else {
+      <div class="os-bar">
+        <strong>OS</strong
+        ><span>{{ text().projects }} · {{ catalog().length }}</span>
+      </div>
+      <div
+        #library
+        class="project-library"
+        role="group"
+        [attr.aria-label]="text().choose"
+      >
+        @for (item of catalog(); track item.id) {
+          <button class="folder" type="button" (click)="open(item)">
+            <span class="folder-art" aria-hidden="true">
+              @if (item.icon || item.screens[0]?.image) {
+                <img
+                  [src]="item.icon || item.screens[0].image"
+                  alt=""
+                  loading="lazy"
+                />
+              }</span
+            ><strong>{{ i18n.project(item.name) }}</strong
+            ><small>{{ i18n.project(item.category) }}</small>
+          </button>
+        }
+      </div>
+    }
+  </section>
+  <span></span>
+</div>
+<aside class="terminal" [attr.aria-label]="text().board">
+  <div class="slate" [class.empty]="!notes()">
+    <div class="chalk" aria-live="polite" aria-atomic="true">
+      @if (notes(); as project) {
+        <header>
+          <h2>{{ i18n.project(project.name) }}</h2>
+          <p>{{ i18n.project(project.description) }}</p>
+        </header>
+        @if (project.objective) {
+          <p class="goal">{{ i18n.project(project.objective) }}</p>
+        }
+        @if (project.diagram; as sketch) {
+          <figure class="sketch">
+            <svg
+              viewBox="0 0 270 36"
+              role="img"
+              [attr.aria-label]="i18n.project(sketch.label)"
+            >
+              @for (path of sketch.paths; track $index) {
+                <path [attr.d]="path" pathLength="1" />
+              }
+            </svg>
+            <figcaption>
+              @for (label of sketch.captions; track $index) {
+                <span>{{ i18n.project(label) }}</span>
+              }
+            </figcaption>
+          </figure>
+        }
+        <footer>
+          @if (project.technicalHighlight) {
+            <p>{{ i18n.project(project.technicalHighlight) }}</p>
+          }
+          <small>{{ project.technologies.join(" · ") }}</small>
+        </footer>
+      } @else {
+        <header class="welcome">
+          <span class="note-code">&lt; / &gt;</span>
+          <h2>
+            {{ text().open }}<br />{{ text().on }} <em>{{ text().monitor }}</em>
+          </h2>
+        </header>
+        <svg class="arrow" viewBox="0 0 260 80" aria-hidden="true">
+          <path
+            pathLength="1"
+            d="M247 5C204 85 99 47 145 21C187-2 182 98 10 42L38 36M10 42L29 65"
+          />
+        </svg>
+      }
+    </div>
+    <div class="eraser" aria-hidden="true"></div>
+  </div>
+</aside>
+
+<dialog
+  #viewer
+  class="viewer"
+  [attr.aria-label]="text().enlarge"
+  (click)="viewer.close()"
+>
+  @if (screen(); as shot) {
+    <img
+      [src]="shot.image"
+      [alt]="i18n.project(shot.alt)"
+      (click)="$event.stopPropagation()"
+    />
+  }
+  <button type="button" autofocus (click)="viewer.close()">
+    {{ text().close }} ×
+  </button>
+</dialog>

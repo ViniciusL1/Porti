@@ -1,0 +1,15 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520" preserveAspectRatio="none">
+<defs>
+<linearGradient id="veil" x2="0" y2="1"><stop stop-color="#283856" stop-opacity=".25"/><stop offset="1" stop-color="#193142"/></linearGradient>
+<linearGradient id="pool" x2="0" y2="1"><stop stop-color="#326162"/><stop offset="1" stop-color="#132e3e" stop-opacity="0"/></linearGradient>
+<radialGradient id="shine"><stop stop-color="#faf3c1" stop-opacity=".24"/><stop offset="1" stop-color="#71c6b2" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#veil)" d="M0 44C227 56 333 315 620 236S927 216 1024 228S1307 108 1440 45V326H0Z"/>
+<path fill="#223f51" d="M0 104Q106 91 300 217T590 261Q773 223 993 254T1440 134V337H0Z"/>
+<path fill="#204452" d="M0 179C222 101 358 360 660 285S1064 361 1440 188V331H0Z"/>
+<path fill="url(#pool)" d="M0 301Q720 289 1440 301V520H0Z"/>
+<ellipse cx="720" cy="319" rx="385" ry="99" fill="url(#shine)"/>
+<path fill="#0d2535" d="M0 268Q59 221 185 276T474 301Q401 332 221 324T0 381ZM1440 213Q1361 247 1259 280T1029 301Q1110 320 1242 323T1440 367Z"/>
+<g fill="none" stroke="#87beae" stroke-width="2" opacity=".36">
+<path d="M210 342q170 6 218 0m-113 12h202m-49 21h40m20-53h122m181 14h94m21 17h195m-262 40h108m91-23h37m-550 52h60"/>
+</g></svg>

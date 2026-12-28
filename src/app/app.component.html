@@ -1,0 +1,56 @@
+﻿<app-navigation />
+<main appJourney>
+  <div id="track">
+    <section id="stage" tabindex="-1" [attr.aria-label]="text().intro">
+      <div id="world">
+        <div class="horizon"><app-home /></div>
+        <svg
+          class="plane depths"
+          aria-hidden="true"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="deepWater" x2="0" y2="1">
+              <stop stop-color="#161928" />
+              <stop offset=".54" stop-color="var(--mid)" stop-opacity=".45" />
+              <stop offset="1" stop-color="var(--water)" stop-opacity=".6" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#deepWater)" d="M0 0H1440V900H0Z" />
+          <path
+            fill="var(--water)"
+            opacity=".18"
+            d="M0 342C265 443 408 294 663 391S1160 523 1440 318V900H0Z"
+          />
+          <path fill="var(--sky)" opacity=".11" d="M0 432Q240 353 559 459T1440 423V900H0Z" />
+          <path
+            fill="none"
+            stroke="var(--paper)"
+            stroke-opacity=".24"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M48 506q115 -6 213 1m45 14h45m640 -38q46 3 118 0m79 52h173M98 571h65m71 44q95 -6 205 1m495 -41h98m34 27q112 5 240 0"
+          />
+        </svg>
+        <div id="landing" aria-hidden="true"></div>
+      </div>
+      <svg class="plane" id="liquid" aria-hidden="true">
+        <g id="drop">
+          <path id="blob" />
+          <path
+            d="M-18 0 Q-18 -12 -10 -15"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".6"
+            stroke-linecap="round"
+            stroke-width="3"
+          />
+        </g>
+        <path id="wave" stroke="var(--ink)" stroke-width="7" fill="none" />
+      </svg>
+    </section>
+  </div>
+  <app-about />
+  <app-world />
+</main>

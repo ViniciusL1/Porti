@@ -1,1 +1,104 @@
-/* You can add global styles to this file, and also import other style files */
+﻿@use './app/features/world/world';
+@font-face {
+  font-family: Fraunces;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/assets/fonts/fraunces.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/dmsans.woff2') format('woff2');
+}
+:root {
+  --ink: #201c30;
+  --paper: #fff2d8;
+  --accent: #915435;
+  --study: #386760;
+  --display: Fraunces, Georgia, serif;
+  --sky: #10132f;
+  --haze: #474876;
+  --cloud: #38365a;
+  --far: #35375f;
+  --mid: #252b4d;
+  --light: #445874;
+  --title: #fff0cc;
+  --night: 0.85;
+  --stage: 100svh;
+  --water: color-mix(in srgb, var(--cloud) 72%, var(--light));
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 17px/1.65 'DM Sans',
+    Arial,
+    sans-serif;
+}
+
+app-root,
+main {
+  display: block;
+}
+svg {
+  overflow: visible;
+}
+.plane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.label {
+  font: 700 13px Arial;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+#stage.away *,
+.hidden-tab * {
+  animation-play-state: paused !important;
+}
+@media (max-width: 720px) {
+  body {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+main:has(#stage.hidden-tab) app-about * {
+  animation-play-state: paused !important;
+}
+@media print {
+  #track {
+    display: none;
+  }
+}
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}

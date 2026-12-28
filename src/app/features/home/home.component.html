@@ -1,0 +1,15 @@
+﻿<app-landscape [portrait]="portrait()" /><app-vih />
+<svg class="plane" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <g #grass></g>
+</svg>
+<div id="grain" class="plane"></div>
+<header id="hero">
+  <p>{{ text().hello }}</p>
+  <h1 [attr.aria-label]="name">
+    @for (letter of name; track $index) {
+      <span aria-hidden="true">{{ letter }}</span>
+    }
+  </h1>
+  <b class="label">{{ text().role }}</b>
+</header>
+<span id="cue">{{ text().cue }}</span>

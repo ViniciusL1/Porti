@@ -1,0 +1,123 @@
+﻿#expansion {
+  .quiet * {
+    animation-play-state: paused !important;
+  }
+  & .dust,
+  .lamplight,
+  .ash,
+  .glint,
+  .steam,
+  .pearls,
+  .swaying,
+  .watch,
+  .sleep,
+  .blaze,
+  .haze {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  .dust,
+  .pearls,
+  .steam {
+    animation: up 7s ease-in-out infinite alternate;
+  }
+  .lamplight {
+    animation: light 3.7s ease-in-out infinite alternate;
+  }
+  .glint {
+    animation: ripple 6s ease-in-out infinite alternate;
+  }
+  .swaying {
+    animation: bend 6s ease-in-out infinite alternate;
+  }
+  .haze {
+    animation: ripple 36s ease-in-out infinite alternate;
+  }
+  .watch {
+    animation: observe 14s ease-in-out infinite;
+  }
+  .sleep {
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
+  .blaze {
+    animation: burn 1.21s ease-in-out infinite alternate;
+  }
+  .blaze.core {
+    animation-duration: 0.71s;
+  }
+  .ash {
+    animation: fly 3s ease-out infinite;
+  }
+  @keyframes light {
+    to {
+      opacity: 0.66;
+      scale: 0.92;
+    }
+  }
+  @keyframes ripple {
+    to {
+      translate: 35px 0;
+    }
+  }
+  @keyframes bend {
+    to {
+      rotate: 3deg;
+    }
+  }
+  @keyframes observe {
+    35%,
+    57% {
+      rotate: 0deg;
+      translate: 0 0;
+    }
+    42%,
+    48% {
+      rotate: -12deg;
+      translate: -4px -6px;
+    }
+  }
+  @keyframes breathe {
+    to {
+      scale: 1 1.055;
+    }
+  }
+  @keyframes burn {
+    from {
+      transform: skew(-4deg) scaleY(0.83);
+    }
+    to {
+      transform: skew(7deg) scaleY(1.05);
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 0.78;
+      translate: 9px -37px;
+    }
+  }
+  @keyframes fly {
+    from {
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.85;
+    }
+    to {
+      opacity: 0;
+      translate: 23px -130px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & * {
+      animation: none !important;
+    }
+  }
+}
+#valley .lamplight {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: light 3.7s ease-in-out infinite alternate;
+}

@@ -1,0 +1,64 @@
+﻿#track {
+  height: 300svh;
+}
+#stage {
+  position: sticky;
+  top: 0;
+  height: var(--stage);
+  overflow: hidden;
+  background: #161928;
+}
+#world,
+.horizon {
+  position: absolute;
+  inset: 0;
+}
+.horizon {
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--haze) 65%);
+}
+
+.depths {
+  top: calc(100% - 1px);
+}
+#landing {
+  position: absolute;
+  width: min(32vw, 300px);
+  height: clamp(18px, 4svh, 40px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff0cc77, transparent 70%);
+  border: 1px solid #fff0cc55;
+}
+#landing::after {
+  content: '';
+  position: absolute;
+  inset: 25% 20%;
+  border-radius: 50%;
+  border: 1px solid #fff0cc88;
+}
+#blob {
+  stroke: var(--paper);
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  #track {
+    height: var(--stage);
+  }
+  #liquid {
+    display: none;
+  }
+}
+.horizon::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 8%;
+  pointer-events: none;
+  opacity: var(--shore, 0);
+  background: linear-gradient(transparent, #161928);
+}
+#drop {
+  filter: drop-shadow(0 0 7px #fff0cc45);
+}

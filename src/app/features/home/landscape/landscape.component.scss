@@ -1,0 +1,82 @@
+﻿:host {
+  display: contents;
+}
+#lunar,
+#moon-shadow {
+  opacity: var(--night);
+}
+.ledge {
+  display: none;
+}
+@media (max-width: 720px) {
+  .ledge {
+    display: block;
+  }
+}
+#stars {
+  fill: #fff1bb;
+  opacity: var(--night);
+}
+@keyframes pass {
+  to {
+    transform: translate(104px, -13px);
+  }
+}
+@keyframes ripple {
+  to {
+    transform: translate(16px, 4px);
+    opacity: 0.22;
+  }
+}
+@keyframes shimmer {
+  to {
+    opacity: 0.18;
+  }
+}
+@keyframes shoot {
+  0%,
+  94% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  95% {
+    opacity: 0.9;
+  }
+  98%,
+  100% {
+    transform: translate(-255px, 85px);
+    opacity: 0;
+  }
+}
+.star {
+  animation: shimmer 6s ease-in-out infinite alternate;
+}
+.cloud {
+  animation: pass 54s ease-in-out infinite alternate;
+}
+.distant {
+  animation-duration: 97s;
+  animation-delay: -32s;
+}
+.flow {
+  animation: ripple 7s ease-in-out infinite alternate;
+}
+#meteor {
+  animation: shoot 49s infinite;
+}
+@keyframes sway {
+  to {
+    transform: skewX(calc(-2deg - var(--gust, 0) * 3deg));
+  }
+}
+.tree {
+  animation: sway 5.4s ease-in-out infinite alternate;
+}
+#ridges g:nth-child(3n) .tree {
+  animation-duration: 7s;
+  animation-delay: -3s;
+}
+#ridges g:nth-child(4n) .tree {
+  animation-duration: 4.3s;
+  animation-delay: -5s;
+}

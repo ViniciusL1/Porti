@@ -1,0 +1,89 @@
+﻿:host {
+  display: contents;
+}
+.definitions {
+  position: absolute;
+}
+svg:not(.definitions):not(#cat) {
+  position: absolute;
+  width: 43%;
+  top: -19%;
+  right: 13%;
+}
+#cat {
+  position: absolute;
+  width: min(34vw, 52svh);
+  right: 3%;
+  bottom: 10%;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 -1.5px #ffc789) drop-shadow(0 6px 3px #0d112544);
+}
+@media (max-width: 720px) {
+  #cat {
+    width: min(49vw, 35svh);
+    bottom: 10%;
+    right: 40%;
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scaleY(1.034);
+  }
+}
+@keyframes listen {
+  0%,
+  66%,
+  100% {
+    transform: rotate(0);
+  }
+  72% {
+    transform: rotate(4deg);
+  }
+  78% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes flick {
+  0%,
+  42%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes blink {
+  0%,
+  41%,
+  45%,
+  100% {
+    transform: scaleY(1);
+  }
+  43% {
+    transform: scaleY(0.05);
+  }
+}
+.ear,
+.tail,
+.eyes,
+.chest,
+#look {
+  animation: listen 11s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.tail {
+  animation: flick 9.2s ease-in-out infinite;
+}
+#look {
+  animation-duration: 17s;
+}
+.eyes {
+  animation: var(--vih-blink, blink) 7.9s infinite;
+  transform: scaleY(var(--vih-eyes, 1));
+  transform-origin: center;
+}
+.chest {
+  animation: breathe calc(3.6s + var(--night) * 1.9s) ease-in-out infinite alternate;
+}

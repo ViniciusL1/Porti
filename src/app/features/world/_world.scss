@@ -1,0 +1,497 @@
+﻿@use "life";
+@use "desk";
+
+#expansion {
+  & {
+    background: #0c2433;
+    color: #fff0cf;
+    font:
+      400 clamp(16px, 1.34vw, 21px)/1.48 "DM Sans",
+      sans-serif;
+    --peach: #ffc487;
+    --mint: #9bddc6;
+  }
+  .chamber,
+  .coast {
+    height: 100svh;
+    overflow: hidden;
+    position: relative;
+  }
+  .chamber {
+    background: #0c2433;
+  }
+  .coast {
+    background: var(--sky);
+  }
+  .room,
+  .studio,
+  .passage,
+  .stone,
+  .exit,
+  .lake {
+    position: absolute;
+    inset: 0;
+  }
+  & svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .passage,
+  .exit {
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .stone {
+    transform: scale(var(--deep));
+  }
+
+  .desk {
+    display: contents;
+  }
+  .monitor {
+    position: absolute;
+    left: 14%;
+    width: 40%;
+    top: 48%;
+    transform: translateY(-50%);
+    background: #141422;
+    border: clamp(6px, 0.9vw, 18px) solid #191722;
+    border-bottom-width: clamp(16px, 2vw, 30px);
+    border-radius: 1.3vw;
+    box-shadow:
+      0 0 0 2px #957366,
+      0 24px 52px #180e1f78;
+    overflow: visible;
+  }
+  .monitor img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.6;
+    object-fit: cover;
+    border-radius: 5px;
+  }
+  .monitor > span {
+    position: absolute;
+    right: 4%;
+    top: 104%;
+    width: 6px;
+    height: 6px;
+    background: #91ebcd;
+    border-radius: 50%;
+    box-shadow: 0 0 9px #91ebcd;
+  }
+  .terminal,
+  .invite {
+    position: absolute;
+    z-index: 1;
+  }
+  .terminal {
+    left: 61.6%;
+    width: 29%;
+    top: 42%;
+    transform: translateY(-50%);
+    font-size: clamp(15px, min(1.31vw, 2.2svh), 24px);
+  }
+  & h2 {
+    font-size: clamp(42px, min(5.3vw, 8.2svh), 105px);
+    letter-spacing: -0.046em;
+    color: inherit;
+  }
+  & p {
+    margin: 0.8em 0;
+  }
+  & .kicker {
+    color: var(--peach);
+    font-size: 0.75em;
+    letter-spacing: 0.22em;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  & button,
+  & a {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-underline-offset: 6px;
+    text-decoration-color: #ffcc8299;
+  }
+  & button {
+    border: 0;
+    background: none;
+    padding: 0.5em 0;
+  }
+  & a:hover,
+  & button:hover {
+    color: var(--mint);
+  }
+  .invite {
+    left: 11%;
+    top: 40%;
+    transform: translateY(-50%);
+  }
+  .coast:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #10152ce0,
+      #10152ca8 35%,
+      transparent 72%
+    );
+    z-index: 1;
+  }
+  & .invite h2 {
+    font-size: clamp(60px, 8vw, 145px);
+    line-height: 0.93;
+  }
+  .invite em {
+    font-style: normal;
+    color: var(--mint);
+  }
+  .invite address {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px 25px;
+    max-width: 21em;
+    font-style: normal;
+    margin-top: 2em;
+    font-weight: 650;
+  }
+  @media (max-width: 1024px), (pointer: coarse) {
+    .invite address {
+      gap: 2px 22px;
+      margin-top: 1em;
+    }
+    .invite address a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+  .invite address a:first-child {
+    width: 100%;
+  }
+  .exit {
+    z-index: 2;
+  }
+  @media (min-aspect-ratio: 2/1), (max-width: 1020px), (max-height: 695px) {
+    .terminal {
+      background: #251b27;
+      left: 57%;
+      width: 41%;
+      top: 44%;
+      padding: 1.5em;
+      border-radius: 20px;
+    }
+    .monitor {
+      width: min(40%, 76svh);
+      left: 12%;
+    }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .studio {
+      left: -5%;
+      width: 164%;
+      height: 57%;
+    }
+    .studio .watch {
+      transform-origin: center;
+    }
+    .studio #watcher {
+      transform: translate(795px, 705px) rotate(-6deg) scale(0.8);
+    }
+    .monitor {
+      top: 24%;
+      width: 73%;
+      max-width: 53svh;
+      transform: translate(-50%, -50%);
+      left: 46%;
+      border-radius: 12px;
+    }
+    .terminal {
+      left: 0;
+      width: 100%;
+      top: auto;
+      bottom: 0;
+      height: 51%;
+      transform: none;
+      border-radius: 0;
+      padding: 2svh 8% 0;
+      background: linear-gradient(#34212b, #201927);
+      font-size: clamp(14px, 1.95svh, 19px);
+    }
+    & .terminal h2 {
+      font-size: clamp(32px, 5svh, 49px);
+    }
+    & .terminal p {
+      margin: 0.42em 0;
+    }
+    .lake {
+      width: 170%;
+      left: -61%;
+    }
+    .coast:before {
+      background: linear-gradient(
+        #1118314d,
+        #13162ba8 23%,
+        #13162bc4 43%,
+        transparent 70%
+      );
+    }
+    .invite {
+      left: 8%;
+      top: max(14%, 68px);
+      transform: none;
+    }
+    & .invite h2 {
+      font-size: clamp(47px, 14vw, 80px);
+    }
+  }
+
+  @media (max-height: 510px) and (orientation: landscape) {
+    .invite {
+      font-size: 14px;
+    }
+    & .invite h2 {
+      font-size: 42px;
+    }
+    .invite address {
+      margin-top: 1em;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .terminal {
+      padding-inline: 6%;
+    }
+  }
+  @media (min-width: 761px) and (orientation: portrait) {
+    .room {
+      --studio-height: 66svh;
+      background: #281b2a;
+    }
+    .studio {
+      width: 144%;
+      height: var(--studio-height);
+    }
+    .studio .wall-board {
+      display: none;
+    }
+    .studio #watcher {
+      transform: translate(860px, 697px) rotate(-5deg);
+    }
+    .studio .desk-lamp {
+      transform: translate(145px, 0) scale(0.82);
+    }
+    .studio .mug {
+      transform: translate(777px, 683px) scale(0.87);
+    }
+    .studio .desk-plant {
+      transform: translate(988px, 620px);
+    }
+    .monitor {
+      // The stand is centered at x=483 in the 1440-unit illustration.
+      left: 48.3%;
+      top: calc(var(--studio-height) * 0.49);
+      width: min(64vw, 46svh);
+      transform: translate(-50%, -50%);
+    }
+    .terminal {
+      inset: calc(var(--studio-height) * 0.94) 5% 4%;
+      width: auto;
+      transform: none;
+      display: grid;
+      align-items: safe center;
+      overflow-y: auto;
+      border-radius: 20px;
+      border: clamp(5px, 0.75vw, 10px) solid #865344;
+      background: #251b27;
+      box-shadow:
+        inset 0 3px 18px #100e1980,
+        0 12px 24px #130f1c66;
+      padding: 2svh 5vw;
+    }
+    .terminal .chalk {
+      font-size: clamp(16px, 1.5svh, 23px);
+    }
+    .terminal .chalk p {
+      margin: 0.5em 0;
+    }
+    .terminal .slate:not(.empty) .chalk {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 5vw;
+      align-items: center;
+    }
+    .terminal .goal {
+      grid-column: 1;
+    }
+    .terminal .sketch {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0;
+      width: 100%;
+    }
+    .terminal .chalk footer {
+      grid-column: 2;
+      grid-row: 2;
+      width: 100%;
+    }
+    .terminal .welcome h2 {
+      font-size: clamp(32px, 4.4svh, 68px);
+    }
+    .terminal .arrow {
+      position: absolute;
+      width: min(25%, 14svh);
+      top: 50%;
+      right: 6%;
+      transform: translateY(-50%) rotate(90deg);
+    }
+    .invite {
+      font-size: 18px;
+    }
+  }
+  @media (max-height: 420px) {
+    .invite {
+      top: 44%;
+    }
+    .invite address {
+      gap: 6px;
+    }
+    .invite .kicker {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) and (orientation: portrait) {
+    .studio #watcher {
+      transform: translate(760px, 690px) rotate(-4deg) scale(0.72);
+    }
+  }
+  @media (max-width: 760px) and (orientation: portrait) and (max-height: 740px) {
+    .terminal {
+      height: 55%;
+      padding-top: 12px;
+      font-size: 14px;
+    }
+    .monitor {
+      top: 25%;
+      max-width: min(45svh, calc(80svh - 204px));
+    }
+  }
+  @media (max-width: 760px) and (orientation: portrait) and (min-height: 950px) {
+    .terminal {
+      font-size: 17px;
+    }
+  }
+  @media (max-width: 980px) and (orientation: landscape) {
+    .terminal {
+      font-size: 14px;
+      top: 47%;
+      padding: 1em;
+    }
+  }
+  @media (max-height: 510px) and (orientation: landscape) {
+    .monitor,
+    .terminal {
+      top: calc(50% + 24px);
+    }
+    .monitor {
+      width: min(44%, calc(140svh - 115px));
+      left: 27%;
+      transform: translate(-50%, -50%);
+    }
+    .terminal {
+      left: 52%;
+      width: 46%;
+      padding: 10px 14px;
+      max-height: calc(100svh - 56px);
+      overflow-y: auto;
+    }
+    .invite {
+      top: calc(50% + 16px);
+    }
+  }
+  @media (max-width: 550px) and (orientation: landscape) {
+    .terminal {
+      left: 48%;
+      width: 51%;
+    }
+    .monitor {
+      left: 24%;
+    }
+  }
+
+  & {
+    position: relative;
+    height: 630svh;
+    background: #0c2433;
+  }
+  .seabed {
+    position: absolute;
+    inset: -13svh 0 auto;
+    height: 30svh;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 62%, transparent 96%);
+  }
+  .camera {
+    height: 100svh;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    background: linear-gradient(#0c2433, #101a28 32%, #1c1822);
+  }
+  .approach,
+  .ascent {
+    position: absolute;
+    inset: 0;
+  }
+  .coast,
+  .chamber {
+    height: 100%;
+  }
+  .jamb {
+    position: absolute;
+    z-index: 3;
+    top: -1%;
+    bottom: -1%;
+    left: -6%;
+    width: 14%;
+    pointer-events: none;
+  }
+
+  .chamber {
+    background: linear-gradient(#0c2433, #102739);
+  }
+  .passage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#0c2433, transparent 19%), #0c243356;
+    opacity: var(--water, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    .camera {
+      height: auto;
+    }
+    .camera {
+      position: relative;
+      top: auto;
+      mask-image: none;
+    }
+    .approach,
+    .ascent {
+      position: relative;
+      height: 100svh;
+    }
+    .seabed,
+    .jamb {
+      display: none;
+    }
+  }
+}

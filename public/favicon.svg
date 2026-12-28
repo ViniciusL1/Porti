@@ -1,0 +1,28 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="-82 -92 164 164">
+    <g       stroke="#100e18"
+      stroke-width="5"
+      stroke-linejoin="round"
+      fill="#191822"
+    >
+      <path class="ear" d="M-49-17Q-50-51-33-66L-14-38M14-38L35-67Q51-51 48-16" />
+      <path fill="#d99591" d="M-42-29L-34-56-24-37M24-37L35-56 42-26" />
+      <path d="M-48-22Q-35-48 0-42Q36-48 48-22Q66 19 22 36Q0 48-22 36Q-66 18-48-22" />
+      <g class="eyes">
+        <path
+          fill="#fff5dd"
+          d="M-42-12L-7-9Q-11 20-30 16Q-44 12-42-12M7-9L42-12Q44 12 30 16Q11 20 7-9"
+        />
+        <path
+          fill="#75488d"
+          stroke-width="3"
+          d="M-34-11L-7-9Q-11 18-27 15Q-36 10-34-11M9-9L35-11Q36 12 25 15Q10 16 9-9"
+        />
+      </g>
+      <path d="M-6 12Q0 9 6 12Q1 23-6 12" fill="#efa5a0" stroke-width="2" />
+      <path
+        d="M-44 8Q-69-3-76 3M-43 14Q-65 10-73 21M44 8Q69-3 76 3M43 14Q65 10 73 21"
+        fill="none"
+        stroke-width="3"
+      />
+    </g>
+  </svg>

@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 450">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#88759d"/><stop offset=".37" stop-color="#edac91"/><stop offset=".6" stop-color="#ffe1a2"/><stop offset="1" stop-color="#6a9b9c"/></linearGradient>
+<linearGradient id="stream" x2="0" y2="1"><stop stop-color="#ffe6b6"/><stop offset="1" stop-color="#82b8b2"/></linearGradient>
+<path id="pine" d="M0 0V-6L-12-3-6-14-11-10-4-25-8-21 0-48 6-24 4-25 12-12 6-14 13-4 2-6V0Z"/>
+<g id="grove"><use href="#pine" x="-5"/><use href="#pine" transform="translate(8) scale(.76)"/><use href="#pine" transform="translate(22) scale(1.22)"/><use href="#pine" transform="translate(36) scale(.83)"/></g>
+</defs>
+<path fill="url(#dusk)" d="M0 0H450V450H0Z"/>
+<circle cx="251" cy="167" r="76" fill="#ffecc0" opacity=".2"/><circle cx="251" cy="167" r="55" fill="#fff3c5"/>
+<path fill="#ffe9ca" opacity=".5" d="M20 126Q47 113 87 116Q95 99 155 109Q180 111 210 127ZM287 145Q350 132 369 137Q387 122 432 141Z"/>
+<path fill="#b57880" d="M0 156Q56 133 103 179T194 192Q211 183 233 201T324 176T450 138V450H0Z"/>
+<path fill="#845f7b" d="M0 165Q78 115 164 218L245 251Q302 194 333 205C385 223 399 165 450 153V450H0Z"/>
+<path fill="#425875" d="M0 181C123 200 144 267 257 248S383 169 450 198V450H0Z"/>
+<path fill="#253e55" d="M0 222C44 193 152 265 239 249S350 217 450 242V450H0Z"/>
+<path fill="url(#stream)" d="M214 251C386 244 144 277 208 287S397 332 230 391L135 425C141 364 340 336 211 303S337 257 214 251Z"/>
+<path d="M218 305h61m-30 5h54m-29 11h17m-78 38h34m-66 9h97" fill="none" stroke="#ffedc5" stroke-width="2"/>
+<g fill="#183044"><use href="#grove" transform="translate(120 294) rotate(9) scale(1.2)"/><use href="#grove" transform="translate(348 278) scale(.88)"/><path d="M0 246Q178 267 262 419L175 460H0ZM450 245Q385 247 248 396L296 450H450Z"/></g>
+<g fill="#0e2437"><use href="#grove" transform="translate(52 326) scale(2.9)"/><use href="#grove" transform="translate(328 338) scale(2.1)"/><path d="M0 276Q227 314 288 450H0ZM450 280Q370 303 267 450H450Z"/></g>
+<path d="M130 163q10-3 16 5q4-10 17-9m-2-15q7-1 10 4q2-6 10-7" fill="none" stroke="#493d5d" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

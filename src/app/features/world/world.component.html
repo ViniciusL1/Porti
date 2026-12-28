@@ -1,0 +1,64 @@
+﻿<div id="expansion">
+  <div class="seabed" aria-hidden="true">
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <path
+        fill="#122e40"
+        d="M0 12Q85 7 165 66T374 121Q524 90 624 146L283 190H0ZM1440 8Q1290 82 1140 57T820 145L1440 190Z"
+      />
+      <path
+        fill="#102333"
+        d="M0 45Q67 29 171 108L280 87Q396 62 470 149L195 198H0ZM1440 28L1280 46L1159 136Q1008 73 898 142L1440 232Z"
+      />
+      <path fill="#0b1e2d" d="M0 78Q174 156 335 107T578 98Q840 125 966 103T1440 70V265H0Z" />
+      <path fill="#19384a" d="M0 75Q123 128 247 122L136 151ZM1001 154Q1259 145 1440 67L1255 158Z" />
+    </svg>
+  </div>
+  <div class="camera">
+    <section class="approach" [attr.aria-label]="text().passage">
+      <div class="chamber">
+        <div class="room" id="workspace">
+          <div class="studio" studioArt></div>
+          <app-workspace class="desk" (returnHome)="home($event)" />
+        </div>
+        <div class="passage" aria-hidden="true">
+          <div class="stone" fissureArt></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ascent" aria-labelledby="conversation">
+      <div class="coast">
+        <div class="lake" lakeArt></div>
+        <div class="invite">
+          <h2 id="conversation">
+            {{ text().lets }}<br /><em>{{ text().talk }}</em>
+          </h2>
+          <address>
+            @for (link of social; track link.href) {
+              <a [href]="link.href">{{ link.label }} ↗</a>
+            }
+            <a [href]="cv[i18n.language()]">CV ↗</a>
+          </address>
+        </div>
+        <div class="exit" exitArt aria-hidden="true"></div>
+      </div>
+      <div class="jamb" aria-hidden="true">
+        <svg viewBox="0 0 200 900" preserveAspectRatio="none">
+          <path
+            fill="#181421"
+            d="M0 0H196L142 127 175 283 128 427 149 653 190 900H3L21 734 9 536 38 236Z"
+          />
+          <path fill="#49303a" d="M32 0L65 220 35 535 62 900H102L82 475 101 279 74 0Z" />
+          <path fill="#95553c" d="M27 0L53 221 28 535 48 900H63L40 535 65 221 39 0Z" />
+          <path
+            stroke="#261d26"
+            stroke-width="17"
+            fill="none"
+            d="M65 0Q89 164 194 245M169 0Q92 215 110 350T70 677"
+          />
+          <use href="#bunch" transform="translate(116 895) scale(.93 1.28)" />
+        </svg>
+      </div>
+    </section>
+  </div>
+</div>
