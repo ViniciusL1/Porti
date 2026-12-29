@@ -1,4 +1,4 @@
-import { bindScrollMotion, Letter, letterTransform } from './scroll-motion';
+import { Letter, letterTransform } from './scroll-motion';
 import { Sections } from '../navigation/sections';
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, NgZone } from '@angular/core';
 import { createStory } from '../features/about/trails';
@@ -51,12 +51,9 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   let trackTop = 0;
   let geometry: StageGeometry;
   let letters: Letter[] = [];
-  let motion: Animation[] = [];
   function measure() {
     window.clearTimeout(resizeTimer);
     resizeTimer = 0;
-    motion.forEach((animation) => animation.cancel());
-    motion = [];
     world.style.transform = '';
     pieces.forEach((el) => (el.style.transform = ''));
     const width = stage.clientWidth,
@@ -80,9 +77,6 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     geometry = { width, height, ...story.measure(width, height) };
     landing.style.left = geometry.targetX + 'px';
     landing.style.top = geometry.targetY + cameraTravel(height) + 'px';
-    if (touch.matches && !reduced.matches) {
-      motion = bindScrollMotion(letters, world, height, trackTop, impactOffset);
-    }
     render(true);
   }
 
@@ -142,22 +136,26 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const before = previous;
     previous = p;
     if (force || p > impactProgress || before > impactProgress) {
-      // No toque, feche o recorte sem invalidar a visibilidade herdada por todo o About.
-      const visible = staticView || touch.matches || p > impactProgress;
-      about.style.visibility = visible ? 'visible' : 'hidden';
+      // No toque, não propague mudanças de visibility por toda a árvore do About.
+      const visible = staticView || p > impactProgress;
+      if (force || visible !== (before > impactProgress)) {
+        about.style.visibility = touch.matches || visible ? 'visible' : 'hidden';
+        about.style.opacity = touch.matches && !visible ? '0' : '';
+      }
       // No toque, libere o perfil ao estabilizar a onda. O menu sempre sincroniza de imediato.
       const locked = !staticView && (p < 1 || (touch.matches && !force && about.inert));
       if (about.inert !== locked) about.inert = locked;
     }
     if (force || p < 0.1 || before < 0.1) cue.style.opacity = String(1 - smooth(p, 0, 0.1));
-    if (!motion.length && (force || p < 0.36 || before < 0.36)) {
+    // Letras, câmera e gota usam o mesmo progresso no mesmo quadro.
+    if (force || p < 0.36 || before < 0.36) {
       letters.forEach((letter, i) => {
         letter.el.style.transform = letterTransform(letter, i, height, p);
       });
     }
 
     const { x, y, cameraY, scale, stretch, distance } = dropPose(p, geometry);
-    if (!motion.length) world.style.transform = cameraY ? `translate3d(0, ${-cameraY}px, 0)` : '';
+    world.style.transform = cameraY ? `translate3d(0, ${-cameraY}px, 0)` : '';
     const nextOpacity = smooth(p, fallStart, 0.46);
     if (nextOpacity !== shoreOpacity) {
       shoreOpacity = nextOpacity;
@@ -184,7 +182,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const waveGeometry = { ...geometry, height: height + range - impactOffset };
     wave.style.visibility = expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
     if (expansion === 0 || expansion === 1) {
-      about.style.clipPath = !staticView && touch.matches && expansion === 0 ? 'circle(0px)' : 'none';
+      about.style.clipPath = 'none';
       return;
     }
 
@@ -246,7 +244,6 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     },
   };
   return () => {
-    motion.forEach((animation) => animation.cancel());
     sections.journey = undefined;
     window.clearTimeout(settleTimer);
     window.clearTimeout(resizeTimer);

@@ -88,6 +88,7 @@
 @media print {
   #about {
     visibility: visible !important;
+    opacity: 1 !important;
     clip-path: none !important;
     margin: 0;
     transform: none !important;

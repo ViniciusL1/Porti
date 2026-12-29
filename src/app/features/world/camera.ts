@@ -191,10 +191,13 @@ export function connect(
     sync();
     queue();
   }
-  window.addEventListener('resize', refresh, { signal });
+  // A barra do navegador altera innerHeight durante o gesto, mesmo com a cena em svh.
+  // O observador abaixo mede apenas mudanças reais da cena e do documento.
+  window.addEventListener('resize', queue, { signal });
   reduce.addEventListener('change', refresh, { signal });
   const observer = new ResizeObserver(refresh);
   observer.observe(document.body);
+  observer.observe(camera);
 
   signal.addEventListener(
     'abort',
