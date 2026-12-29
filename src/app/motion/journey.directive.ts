@@ -5,6 +5,7 @@ import { createStory } from '../features/about/trails';
 import {
   cameraTravel,
   journeyProgress,
+  returnProgress,
   dropPose,
   fallStart,
   impactProgress,
@@ -105,10 +106,15 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const now = performance.now();
     const elapsed = lastTime ? now - lastTime : 16;
     const pending = previous - target;
-    const easing =
-      !force && !staticView && !touch.matches && offset >= 0 &&
-      target < impactProgress && previous < impactProgress && Math.abs(pending) * range > 0.25;
-    const p = easing ? target + pending * Math.exp(-elapsed / 48) : target;
+    let p = target;
+    if (!force && !staticView && target < impactProgress) {
+      if (touch.matches) {
+        p = returnProgress(previous, target, elapsed);
+      } else if (offset >= 0 && previous < impactProgress && Math.abs(pending) * range > 0.25) {
+        p = target + pending * Math.exp(-elapsed / 48);
+      }
+    }
+    const easing = p !== target;
     lastTime = easing ? now : 0;
     if (easing) schedule();
     // Não reative dezenas de animações a cada inversão nos limites da queda.

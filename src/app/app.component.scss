@@ -65,6 +65,11 @@
 }
 
 @media (pointer: coarse) {
+  // Mantenha a paisagem em uma camada independente da onda e do recorte do About.
+  .horizon {
+    contain: paint;
+    will-change: transform;
+  }
   #drop {
     filter: none;
   }

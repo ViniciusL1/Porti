@@ -1,4 +1,13 @@
-import { journeyProgress, cameraTravel, fallStart, dropPose, impactProgress, wavePath, wavePoints } from './liquid';
+import {
+  cameraTravel,
+  dropPose,
+  fallStart,
+  impactProgress,
+  journeyProgress,
+  returnProgress,
+  wavePath,
+  wavePoints,
+} from './liquid';
 describe('Liquid Journey', () => {
   for (const [width, height, landing] of [
     [1440, 900, 0.82],
@@ -62,5 +71,22 @@ describe('Expansão com rolagem nativa', () => {
     expect(at(1900)).toBe(1);
     expect(at(1440)).toBe(impactProgress);
     expect(at(0)).toBe(0);
+  });
+});
+
+describe('Retorno da Home no toque', () => {
+  it('acompanha passos curtos e respeita a inversão do gesto', () => {
+    expect(returnProgress(0.5, 0.48, 16)).toBe(0.48);
+    expect(returnProgress(0.48, 0.53, 16)).toBe(0.53);
+    expect(returnProgress(1, 0.8, 16)).toBe(0.8);
+  });
+
+  it('atravessa a queda sem saltar direto para o topo mesmo após um quadro lento', () => {
+    let p = returnProgress(1, 0, 150);
+    expect(impactProgress - p).toBeLessThanOrEqual(0.076);
+    expect(p).toBeGreaterThan(fallStart);
+    expect(p).toBeLessThan(impactProgress);
+    for (let i = 0; i < 10; i++) p = returnProgress(p, 0, 16);
+    expect(p).toBe(0);
   });
 });

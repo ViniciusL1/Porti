@@ -20,6 +20,14 @@ export function journeyProgress(offset: number, impact: number, end: number) {
   return impactProgress + (1 - impactProgress) * clamp((offset - impact) / (end - impact));
 }
 
+// Ao voltar de um salto grande, percorra a queda ao contrário sem interpolar o About.
+export function returnProgress(previous: number, target: number, elapsed: number) {
+  if (target >= impactProgress || target >= previous) return target;
+  // Mesmo após um quadro lento, não atravesse a queda inteira de uma vez.
+  const step = Math.min(0.075, Math.max(0.035, elapsed / 205));
+  return Math.max(target, Math.min(previous, impactProgress) - step);
+}
+
 export function dropPose(p: number, { width, height, targetX, targetY }: StageGeometry) {
   const sourceY = height * 0.46;
   // A câmera acompanha o miolo da queda e freia antes do contato.
