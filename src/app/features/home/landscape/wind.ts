@@ -25,7 +25,7 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
     return { x, depth, stems, path };
   });
   let lastGust = -1;
-  function bend(t: number) {
+  function bend(t: number, batch = -1) {
     const gust = Math.pow(Math.max(0, Math.sin(t * 0.35) * 0.73 + Math.sin(t * 0.17) * 0.27), 4);
     // Só propague mudanças perceptíveis para a floresta inteira.
     const gustStep = Math.round(gust * 20);
@@ -34,7 +34,10 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
       ridges.style.setProperty('--gust', String(gustStep / 20));
       lastGust = gustStep;
     }
-    for (const tuft of tufts) {
+    for (let i = 0; i < tufts.length; i++) {
+      // Alterne pares de touceiras para manter os dois lados da cena em movimento.
+      if (batch >= 0 && (i >> 1) % 2 !== batch) continue;
+      const tuft = tufts[i];
       const phase = t * 1.4 - tuft.x * 0.006 + tuft.depth * 1.5;
       const push = (2 + tuft.depth * 5) * (Math.sin(phase) + gust * 2.4);
       let d = '';
@@ -53,13 +56,15 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
   }
   bend(0);
   let elapsed = 0;
+  let batch = 0;
 
   let frame = 0,
     last = 0;
   function update(now: number) {
-    if (now - last >= (coarse.matches ? 75 : 50)) {
+    if (now - last >= 50) {
       elapsed += Math.min(now - last, 100) / 1000;
-      bend(elapsed);
+      bend(elapsed, coarse.matches ? batch : -1);
+      batch = 1 - batch;
       last = now;
     }
     frame = requestAnimationFrame(update);

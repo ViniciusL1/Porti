@@ -121,8 +121,8 @@ function connectJourney(root: HTMLElement, sections: Sections) {
       stage.classList.toggle('travelling', moving);
       if (moving && !easing) {
         // Passos lentos de toque não devem reiniciar o cenário entre dois eventos.
-        // Nas extremidades, mantenha a resposta imediata da Home e dos links.
-        const delay = touch.matches && p > 0 && p < 1 ? 480 : 160;
+        // No topo o conteúdo já está visível. Retome o vento após o último gesto.
+        const delay = touch.matches && p < 1 ? 480 : 160;
         settleTimer = window.setTimeout(settle, delay);
       }
     }

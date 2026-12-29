@@ -19,9 +19,12 @@ export class CatWipe {
     this.finish = undefined;
     this.phase = 'idle';
   }
-  run(layer: HTMLDivElement, move: () => void, done: () => void) {
+  run(layer: HTMLDivElement, move: () => void, done: () => void, returningHome = false) {
     if (this.busy) return;
     const generation = ++this.generation;
+    const quickReturn = returningHome && matchMedia('(pointer: coarse)').matches;
+    const enter = quickReturn ? 340 : 610;
+    const exit = quickReturn ? 300 : 540;
     const cat = layer.querySelector<SVGSVGElement>('.portrait')!;
     const main = document.querySelector('main')!;
     const lock = (this.lock = new AbortController());
@@ -62,7 +65,7 @@ export class CatWipe {
       const cursor = { t: from };
       this.tween = animate(cursor, {
         t: to,
-        duration: from ? 540 : 610,
+        duration: from ? exit : enter,
         ease: 'linear',
         onUpdate: () => pose(cursor.t),
         onComplete: () => {

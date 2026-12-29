@@ -104,10 +104,9 @@ h1 span {
 }
 
 @media (pointer: coarse) {
-  // Blend em tela cheia é recomposto a cada quadro em GPUs móveis.
+  // Evita rasterizar a textura de ruído ao voltar à paisagem.
   #grain {
-    mix-blend-mode: normal;
-    opacity: 0.04;
+    display: none;
   }
   #hero p,
   #hero b,

@@ -121,7 +121,7 @@ export class NavigationComponent {
       return;
     }
     this.zone.runOutsideAngular(() =>
-      this.wipe.run(this.layer().nativeElement, move, finish),
+      this.wipe.run(this.layer().nativeElement, move, finish, id === 'home'),
     );
   }
   change(language: 'pt' | 'en') {

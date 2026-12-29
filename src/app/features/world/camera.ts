@@ -184,7 +184,17 @@ export function connect(
     if (scrollPosition < wakeAt) return;
     if (!frame) frame = requestAnimationFrame(paint);
   }
-  window.addEventListener('scroll', queue, { passive: true, signal });
+  // A câmera só acompanha o scroll depois que a Home deixa a tela.
+  // Observar a origem também cobre saltos diretos para o fim da página.
+  const track = root.closest('main')?.querySelector('#track');
+  const proximity = new IntersectionObserver((entries) => {
+    const atHome = entries[entries.length - 1].isIntersecting;
+    if (atHome) window.removeEventListener('scroll', queue);
+    else window.addEventListener('scroll', queue, { passive: true, signal });
+    queue();
+  });
+  if (track) proximity.observe(track);
+  else window.addEventListener('scroll', queue, { passive: true, signal });
   function refresh() {
     wakeAt = -Infinity;
     lastProgress = -1;
@@ -203,7 +213,9 @@ export function connect(
     'abort',
     () => {
       sections.world = undefined;
+      window.removeEventListener('scroll', queue);
       observer.disconnect();
+      proximity.disconnect();
 
       cancelAnimationFrame(frame);
     },
