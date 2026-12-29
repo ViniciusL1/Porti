@@ -1,4 +1,4 @@
-﻿export const clamp = (value: number) => Math.max(0, Math.min(1, value));
+export const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export function smooth(p: number, start: number, end: number) {
   const t = clamp((p - start) / (end - start));
   return t * t * (3 - 2 * t);
@@ -12,6 +12,14 @@ export interface StageGeometry {
 export const fallStart = 0.37;
 export const cameraTravel = (height: number) => height * 0.72;
 export const impactProgress = 0.72;
+
+// Depois do impacto, a onda e o perfil avançam com a rolagem nativa.
+export function journeyProgress(offset: number, impact: number, end: number) {
+  if (impact <= 0 || end <= impact) return 0;
+  if (offset <= impact) return impactProgress * clamp(offset / impact);
+  return impactProgress + (1 - impactProgress) * clamp((offset - impact) / (end - impact));
+}
+
 export function dropPose(p: number, { width, height, targetX, targetY }: StageGeometry) {
   const sourceY = height * 0.46;
   // A câmera acompanha o miolo da queda e freia antes do contato.
@@ -43,8 +51,9 @@ function directions(count: number) {
 const compactWave = directions(48);
 const wideWave = directions(72);
 
-export function waveRadius(expansion: number, { width, targetX, targetY }: StageGeometry) {
-  return expansion * Math.hypot(Math.max(targetX, width - targetX), targetY) * 1.13;
+export function waveRadius(expansion: number, { width, height, targetX, targetY }: StageGeometry) {
+  const vertical = Math.max(targetY, height - targetY);
+  return expansion * Math.hypot(Math.max(targetX, width - targetX), vertical) * 1.13;
 }
 
 export function wavePoints(expansion: number, geometry: StageGeometry) {

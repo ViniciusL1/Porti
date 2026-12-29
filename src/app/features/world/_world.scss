@@ -43,8 +43,8 @@
     pointer-events: none;
     overflow: hidden;
   }
-  .chamber,
-  .coast {
+  .camera:not(.prepared) .chamber,
+  .camera:not(.prepared) .coast {
     content-visibility: auto;
   }
 
@@ -462,7 +462,7 @@
 
   & {
     position: relative;
-    height: 630svh;
+    height: 530svh;
     background: #0c2433;
   }
   .seabed {
@@ -487,6 +487,14 @@
   .coast,
   .chamber {
     height: 100%;
+  }
+  .camera.moving {
+    .approach,
+    .ascent,
+    .exit,
+    .lake {
+      will-change: transform;
+    }
   }
   .jamb {
     position: absolute;

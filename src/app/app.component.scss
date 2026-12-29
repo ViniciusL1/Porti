@@ -1,5 +1,6 @@
-﻿#track {
-  height: 300svh;
+#track {
+  // O palco deixa de ser sticky no impacto (72% das duas telas de queda).
+  height: 244svh;
 }
 #stage {
   position: sticky;

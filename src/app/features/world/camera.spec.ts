@@ -1,6 +1,6 @@
-﻿import { destination } from './camera';
+import { destination } from './camera';
 describe('Câmera do lago', () => {
-  it('mantém o destino de projetos antes da subida', () => {
+  it('reserva os últimos 57% do percurso para a virada e a subida', () => {
     const root = document.createElement('div');
     root.innerHTML =
       '<div class="camera"><section class="approach"></section><section class="ascent"></section></div>';
@@ -10,7 +10,7 @@ describe('Câmera do lago', () => {
       expect(
         destination(root, root.querySelector('.ascent')!) -
           destination(root, root.querySelector('.approach')!),
-      ).toBeCloseTo(2730);
+      ).toBeCloseTo((5000 - 800) * 0.57);
     }
   });
 });

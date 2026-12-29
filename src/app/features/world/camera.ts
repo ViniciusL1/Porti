@@ -2,6 +2,9 @@ import { dress } from './scenery';
 import { Sections } from '../../navigation/sections';
 import { clamp, smooth as segment } from '../../motion/liquid';
 import { WorldState } from '../../core/environment/world-state';
+// O menu e a rolagem compartilham a mesma parada no escritório.
+const deskStop = 0.43;
+
 export function destination(root: HTMLElement, section: HTMLElement) {
   const camera = root.querySelector<HTMLElement>('.camera')!;
   if (matchMedia('(prefers-reduced-motion:reduce)').matches)
@@ -11,7 +14,7 @@ export function destination(root: HTMLElement, section: HTMLElement) {
     root.getBoundingClientRect().top +
     scrollY +
     Math.max(0, camera.offsetHeight - innerHeight) +
-    range * (section.matches('.approach') ? 0.35 : 1)
+    range * (section.matches('.approach') ? deskStop : 1)
   );
 }
 
@@ -58,22 +61,24 @@ export function connect(
   const jamb = q('.jamb');
   let frame = 0;
   let lastProgress = -1;
+  let lastTurn = -1;
+  let lastEntry = -1;
+  let lastClimb = -1;
   let prepared = false;
   let wakeAt = -Infinity;
   function paint() {
     frame = 0;
     if (window.scrollY < wakeAt) return;
     const box = root.getBoundingClientRect();
-    const width = camera.clientWidth;
     const height = camera.offsetHeight;
     const p =
       reduce.matches || box.height <= height
         ? 1
         : clamp((Math.min(0, innerHeight - height) - box.top) / (box.height - height));
 
-    const a = reduce.matches ? 1 : segment(p, 0, 0.29);
-    const turn = reduce.matches ? 0 : segment(p, 0.4, 0.66);
-    const b = reduce.matches ? 1 : segment(p, 0.69, 0.97);
+    const a = reduce.matches ? 1 : segment(p, 0, 0.36);
+    const turn = reduce.matches ? 0 : segment(p, 0.46, 0.71);
+    const b = reduce.matches ? 1 : segment(p, 0.71, 0.98);
     const roomReady = a >= 0.85 && turn <= 0.05;
     const contactReady = b >= 0.9;
     const visibleSection = reduce.matches
@@ -91,44 +96,49 @@ export function connect(
     sections.inTransit.set(!reduce.matches && !roomReady && !contactReady && box.top <= 0);
     // A mesma medição cobre a aproximação por scroll e os saltos pelo menu.
     if (!prepared && box.top <= innerHeight * 2) {
+      camera.classList.add('prepared');
       dress(root);
       prepared = true;
     }
 
+    camera.classList.toggle('moving', !reduce.matches && p > deskStop && p < 0.99);
     approach.classList.toggle(
       'quiet',
-      box.top > innerHeight || turn === 1 || (reduce.matches && box.top < -height),
+      box.top > innerHeight || turn > 0 || (reduce.matches && box.top < -height),
     );
-    ascent.classList.toggle('quiet', reduce.matches ? box.top + height > innerHeight : turn === 0);
-    // Fora da área de aproximação, a Home não precisa medir o escritório a cada quadro.
+    ascent.classList.toggle('quiet', reduce.matches ? box.top + height > innerHeight : b < 0.55);
     wakeAt = box.top > innerHeight * 2 ? window.scrollY + box.top - innerHeight * 2 : -Infinity;
     if (p === lastProgress) return;
+    const force = lastProgress < 0;
     lastProgress = p;
-    // Two walls meet at a shared edge. Their angle follows the camera's field of view.
-    const depth = width * 1.15;
-    const angle = 2 * Math.atan(1 / 2.3);
-    const zoom = 1 + 0.095 * Math.sin(Math.PI * turn) ** 2;
 
-    function face(element: HTMLElement, rotation: number) {
-      element.style.transform =
-        rotation === 0
-          ? 'none'
-          : `perspective(${depth}px) translateZ(${depth}px) rotateY(${rotation}rad) translateZ(-${depth}px) scaleY(${zoom})`;
+    // As duas paredes deslizam juntas. O batente cobre a junção durante a virada.
+    if (force || turn !== lastTurn) {
+      lastTurn = turn;
+      const shift = -100 * turn;
+      approach.style.transform = turn === 0 ? '' : `translate3d(${shift}%, 0, 0)`;
+      ascent.style.transform = reduce.matches || turn === 1
+        ? ''
+        : `translate3d(${100 + shift}%, 0, 0)`;
+      approach.style.visibility = turn === 1 ? 'hidden' : '';
+      ascent.style.visibility = !reduce.matches && turn === 0 ? 'hidden' : '';
+      jamb.style.opacity = String(Math.min(segment(turn, 0, 0.1), 1 - segment(turn, 0.9, 1)));
     }
-    face(approach, turn * angle);
-    face(ascent, reduce.matches ? 0 : (turn - 1) * angle);
-    approach.style.visibility = turn === 1 ? 'hidden' : '';
-    ascent.style.visibility = !reduce.matches && turn === 0 ? 'hidden' : '';
-    jamb.style.opacity = String(Math.min(segment(turn, 0, 0.1), 1 - segment(turn, 0.9, 1)));
-    veil.style.opacity = String(1 - segment(a, 0, 0.55));
-    if (gate.hidden !== (a === 1)) gate.hidden = a === 1;
-    stone.style.transform = 'scale(' + (1 + 2 * a * a) + ')';
-    gate.style.opacity = String(1 - segment(a, 0.7, 1));
+    if (force || a !== lastEntry) {
+      lastEntry = a;
+      veil.style.opacity = String(1 - segment(a, 0, 0.55));
+      if (gate.hidden !== (a === 1)) gate.hidden = a === 1;
+      stone.style.transform = 'scale(' + (1 + 2 * a * a) + ')';
+      gate.style.opacity = String(1 - segment(a, 0.7, 1));
+    }
+    if (force || b !== lastClimb) {
+      lastClimb = b;
+      if (exit.hidden !== (b === 1)) exit.hidden = b === 1;
+      exit.style.transform = `translate3d(0, ${-7 + b * 127}%, 0) scaleY(1.15)`;
+      lake.style.transform = `translate3d(0, ${10 * (1 - b)}%, 0)`;
+      invite.style.opacity = String(clamp((b - 0.56) / 0.38));
+    }
     if (room.inert === roomReady) room.inert = !roomReady;
-    if (exit.hidden !== (b === 1)) exit.hidden = b === 1;
-    exit.style.transform = 'translateY(' + (-7 + b * 127) + '%) scaleY(1.15)';
-    lake.style.transform = 'translateY(' + -18 * (1 - b) + '%) scale(' + (1.32 - 0.32 * b) + ')';
-    invite.style.opacity = String(clamp((b - 0.56) / 0.38));
     if (invite.inert === contactReady) invite.inert = !contactReady;
   }
   function queue() {

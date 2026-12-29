@@ -1,4 +1,4 @@
-﻿import { cameraTravel, fallStart, dropPose, impactProgress, wavePath, wavePoints } from './liquid';
+import { journeyProgress, cameraTravel, fallStart, dropPose, impactProgress, wavePath, wavePoints } from './liquid';
 describe('Liquid Journey', () => {
   for (const [width, height, landing] of [
     [1440, 900, 0.82],
@@ -50,4 +50,17 @@ describe('Liquid Journey', () => {
       ).toBeTrue();
     });
   }
+});
+
+describe('Expansão com rolagem nativa', () => {
+  it('mantém o impacto e o fim da onda nos mesmos pontos nos dois sentidos', () => {
+    const at = (offset: number) => journeyProgress(offset, 1440, 1620);
+    expect(at(0)).toBe(0);
+    expect(at(1440)).toBe(impactProgress);
+    expect(at(1530)).toBeCloseTo((1 + impactProgress) / 2);
+    expect(at(1620)).toBe(1);
+    expect(at(1900)).toBe(1);
+    expect(at(1440)).toBe(impactProgress);
+    expect(at(0)).toBe(0);
+  });
 });

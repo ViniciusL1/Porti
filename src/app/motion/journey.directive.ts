@@ -3,7 +3,7 @@ import { afterNextRender, DestroyRef, Directive, ElementRef, inject, NgZone } fr
 import { createStory } from '../features/about/trails';
 import {
   cameraTravel,
-  clamp,
+  journeyProgress,
   dropPose,
   fallStart,
   impactProgress,
@@ -44,6 +44,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   const blob = root.querySelector<SVGPathElement>('#blob')!;
   const pieces = root.querySelectorAll<HTMLElement>('#hero span,#hero b,#hero p');
   const story = createStory(about);
+  let impactOffset = 0;
   let range = 0;
   let aboutEnd = 0;
   let trackTop = 0;
@@ -54,8 +55,10 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const width = stage.clientWidth,
       height = stage.clientHeight;
     trackTop = track.getBoundingClientRect().top + window.scrollY;
-    range = track.offsetHeight - height;
-    aboutEnd = about.offsetHeight + (reduced.matches ? track.offsetHeight : range);
+    impactOffset = track.offsetHeight - height;
+    const reveal = height * (width <= 820 ? 0.18 : 0.1);
+    range = Math.floor(impactOffset + reveal);
+    aboutEnd = about.offsetHeight + (reduced.matches ? track.offsetHeight : impactOffset);
     const sourceY = height * 0.46;
     // As letras estão no cenário, que pode já ter subido durante um resize.
     const box = world.getBoundingClientRect();
@@ -88,8 +91,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   function render(force = false) {
     const { height } = geometry;
     const offset = window.scrollY - trackTop;
-    const target =
-      !reduced.matches && range ? (offset >= range - 0.5 ? 1 : clamp(offset / range)) : 0;
+    const target = reduced.matches ? 0 : journeyProgress(offset, impactOffset, range);
     const staticView = reduced.matches;
     // Amortece os passos da roda sem interceptar a rolagem nativa.
     // Uma nova posição de scroll substitui imediatamente o destino anterior.
@@ -97,7 +99,8 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const elapsed = lastTime ? now - lastTime : 16;
     const pending = previous - target;
     const easing =
-      !force && !staticView && offset >= 0 && offset <= range && Math.abs(pending) * range > 0.25;
+      !force && !staticView && !touch.matches && offset >= 0 &&
+      target < impactProgress && previous < impactProgress && Math.abs(pending) * range > 0.25;
     const p = easing ? target + pending * Math.exp(-elapsed / 48) : target;
     lastTime = easing ? now : 0;
     if (easing) schedule();
@@ -124,7 +127,6 @@ function connectJourney(root: HTMLElement, sections: Sections) {
       about.style.visibility = staticView || p > impactProgress ? 'visible' : 'hidden';
       const locked = !staticView && p < 1;
       if (about.inert !== locked) about.inert = locked;
-      about.style.transform = staticView || p === 1 ? '' : 'translateY(' + (offset - range) + 'px)';
     }
     if (force || p < 0.1 || before < 0.1) cue.style.opacity = String(1 - smooth(p, 0, 0.1));
     if (force || p < 0.36 || before < 0.36)
@@ -166,23 +168,23 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     }
     if (!force && p <= impactProgress && before <= impactProgress) return;
     const expansion = smooth(p, impactProgress, 1);
+    // O recorte precisa cobrir também a faixa que entra pela base da tela.
+    const waveGeometry = { ...geometry, height: height + range - impactOffset };
     wave.style.visibility = expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
     if (expansion === 0 || expansion === 1) {
-      about.classList.remove('revealing');
       about.style.clipPath = 'none';
       return;
     }
-    about.classList.add('revealing');
 
     if (touch.matches) {
-      const r = Math.round(waveRadius(expansion, geometry));
+      const r = Math.round(waveRadius(expansion, waveGeometry));
       const { targetX: cx, targetY: cy } = geometry;
       wave.setAttribute('d', `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`);
       about.style.clipPath = `circle(${r}px at ${cx}px ${cy}px)`;
       return;
     }
 
-    const path = wavePath(expansion, geometry);
+    const path = wavePath(expansion, waveGeometry);
     wave.setAttribute('d', path);
     about.style.clipPath = 'path("' + path + '")';
   }

@@ -11,7 +11,16 @@
   font-display: swap;
   src: url('/assets/fonts/dmsans.woff2') format('woff2');
 }
+@font-face {
+  font-family: Kalam;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/kalam-bold.woff2') format('woff2');
+}
 :root {
+  color-scheme: only light;
+  background: #161928;
+  --chalk-font: 'Segoe Print', Kalam, 'DM Sans', sans-serif;
   --ink: #201c30;
   --paper: #fff2d8;
   --accent: #915435;
@@ -33,7 +42,7 @@
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: #161928;
   color: var(--ink);
   font:
     400 17px/1.65 'DM Sans',

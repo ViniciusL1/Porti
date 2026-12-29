@@ -1,4 +1,4 @@
-﻿#about {
+#about {
   --arrival: 1;
 }
 #fireflies {
@@ -98,11 +98,8 @@
 }
 
 @media (pointer: coarse) {
-  // Durante a onda, não pinta o que está fora da primeira dobra nem efeitos sutis.
-  #about.revealing .journeys,
-  #about.revealing .bank,
-  #about.revealing #fireflies,
-  #about.revealing:after {
-    visibility: hidden;
+  // Evita rasterizar o ruído sobre toda a seção a cada mudança do recorte.
+  #about:after {
+    display: none;
   }
 }

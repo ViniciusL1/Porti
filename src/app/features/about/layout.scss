@@ -1,4 +1,4 @@
-﻿.journeys {
+.journeys {
   display: grid;
   grid-template-columns: 43% 41%;
   column-gap: 16%;
@@ -228,5 +228,12 @@ footer a:focus-visible {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+}
+
+@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  #about .intro {
+    padding-top: calc(105px + 10svh);
+    min-height: 87svh;
   }
 }
