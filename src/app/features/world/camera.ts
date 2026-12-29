@@ -64,7 +64,28 @@ export function connect(
   let lastTurn = -1;
   let lastEntry = -1;
   let lastClimb = -1;
+  const scenery = dress(root);
   let prepared = false;
+  let idle = 0;
+  function prepare(deadline?: IdleDeadline) {
+    if (prepared || signal.aborted) return;
+    // Sem prazo, finalize o cenário para um salto direto pelo menu.
+    const startTime = performance.now();
+    do {
+      if (scenery.next().done) {
+        prepared = true;
+        return;
+      }
+    } while (!deadline || (deadline.timeRemaining() > 4 && performance.now() - startTime < 3));
+    idle = requestIdleCallback(prepare);
+  }
+
+  // Só prepare as ilustrações distantes depois da primeira descida.
+  const canPrepare = 'requestIdleCallback' in window;
+  if (canPrepare) {
+    signal.addEventListener('abort', () => cancelIdleCallback(idle), { once: true });
+  }
+  let near = false;
   let wakeAt = -Infinity;
   let scrollPosition = window.scrollY;
   let start = 0;
@@ -105,10 +126,13 @@ export function connect(
     sections.farSide.set(visibleSection);
     sections.inTransit.set(!reduce.matches && !roomReady && !contactReady && top <= 0);
     // A mesma medição cobre a aproximação por scroll e os saltos pelo menu.
-    if (!prepared && top <= innerHeight * 2) {
+    if (!near && top <= innerHeight * 2) {
+      near = true;
       camera.classList.add('prepared');
-      dress(root);
-      prepared = true;
+    }
+    if (!prepared && top <= innerHeight * 1.15) {
+      if (idle) cancelIdleCallback(idle);
+      prepare();
     }
 
     camera.classList.toggle('moving', !reduce.matches && p > deskStop && p < 0.99);
@@ -154,6 +178,9 @@ export function connect(
   function queue() {
     // Ler antes de o quadro da gota alterar estilos e invalidar o layout.
     scrollPosition = window.scrollY;
+    if (canPrepare && !prepared && !idle && scrollPosition > innerHeight * 2) {
+      idle = requestIdleCallback(prepare);
+    }
     if (scrollPosition < wakeAt) return;
     if (!frame) frame = requestAnimationFrame(paint);
   }

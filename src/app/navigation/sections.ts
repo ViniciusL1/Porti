@@ -1,9 +1,9 @@
-﻿import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 export const sections = ['home', 'about', 'projects', 'contact'] as const;
 export type Section = (typeof sections)[number];
 export interface SceneController {
   y: (section: Section) => number;
-  sync: () => void;
+  sync: (remeasure?: boolean) => void;
 }
 @Injectable({ providedIn: 'root' })
 export class Sections {
@@ -18,10 +18,10 @@ export class Sections {
     const controller = section === 'home' || section === 'about' ? this.journey : this.world;
     if (!controller) return;
     window.scrollTo({ top: controller.y(section), behavior: 'instant' });
-    this.sync();
+    this.sync(false);
   }
-  sync() {
-    this.journey?.sync();
+  sync(remeasure = true) {
+    this.journey?.sync(remeasure);
     this.world?.sync();
   }
 }

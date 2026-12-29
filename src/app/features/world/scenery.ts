@@ -12,7 +12,8 @@ function add(
   parent.append(node);
   return node;
 }
-export function dress(root: HTMLElement) {
+// O cenário é construído uma única vez e permanece no DOM nas visitas seguintes.
+export function* dress(root: HTMLElement): Generator<void> {
   const q = (s: string) => root.querySelector(s)!;
   const rand = seededRandom(138);
   const compact = matchMedia('(pointer: coarse)').matches;
@@ -35,6 +36,7 @@ export function dress(root: HTMLElement) {
       fill: i === 41 ? '#ffbd72' : '#756070',
     }),
   );
+  yield;
   for (const [id, n] of [
     ['#specks', compact ? 48 : 103],
     ['#motes', 32],
@@ -56,6 +58,7 @@ export function dress(root: HTMLElement) {
           's',
       });
     });
+  yield;
   // Uma silhueta por encosta, sem uma árvore de instâncias SVG para cada pinheiro.
   const fir = Array.from((q('#fir') as SVGPolygonElement).points);
   for (const [group, source, size] of [
@@ -83,8 +86,10 @@ export function dress(root: HTMLElement) {
         forest += 'Z';
       }
       start = end;
+      if (distance % 240 === 210) yield;
     }
     add(q(group), 'path', { d: forest });
+    yield;
   }
   const near = document.createDocumentFragment();
   for (const [x, y, s] of [
@@ -119,6 +124,7 @@ export function dress(root: HTMLElement) {
       opacity,
     });
   });
+  yield;
   scatter('#sedges', compact ? 44 : 85, (g, i) => {
     const x = rand() * 1440;
     if (x > 744 && x < 1280) return;

@@ -1,3 +1,4 @@
+import { bindScrollMotion, Letter, letterTransform } from './scroll-motion';
 import { Sections } from '../navigation/sections';
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, NgZone } from '@angular/core';
 import { createStory } from '../features/about/trails';
@@ -49,8 +50,14 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   let aboutEnd = 0;
   let trackTop = 0;
   let geometry: StageGeometry;
-  let letters: { el: HTMLElement; dx: number; dy: number }[] = [];
+  let letters: Letter[] = [];
+  let motion: Animation[] = [];
   function measure() {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = 0;
+    motion.forEach((animation) => animation.cancel());
+    motion = [];
+    world.style.transform = '';
     pieces.forEach((el) => (el.style.transform = ''));
     const width = stage.clientWidth,
       height = stage.clientHeight;
@@ -73,6 +80,9 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     geometry = { width, height, ...story.measure(width, height) };
     landing.style.left = geometry.targetX + 'px';
     landing.style.top = geometry.targetY + cameraTravel(height) + 'px';
+    if (touch.matches && !reduced.matches) {
+      motion = bindScrollMotion(letters, world, height, trackTop, impactOffset);
+    }
     render(true);
   }
 
@@ -115,7 +125,12 @@ function connectJourney(root: HTMLElement, sections: Sections) {
       const moving = !force && !staticView;
       if (!moving) stage.classList.toggle('away', staticView ? offset >= height : p === 1);
       stage.classList.toggle('travelling', moving);
-      if (moving && !easing) settleTimer = window.setTimeout(settle, 160);
+      if (moving && !easing) {
+        // Passos lentos de toque não devem reiniciar o cenário entre dois eventos.
+        // Nas extremidades, mantenha a resposta imediata da Home e dos links.
+        const delay = touch.matches && p > 0 && p < 1 ? 480 : 160;
+        settleTimer = window.setTimeout(settle, delay);
+      }
     }
     sections.insideLake.set(staticView ? offset >= height * 0.55 : p >= 0.86);
     const inAbout = offset < aboutEnd && (staticView ? offset > 0 : p > impactProgress);
@@ -135,23 +150,14 @@ function connectJourney(root: HTMLElement, sections: Sections) {
       if (about.inert !== locked) about.inert = locked;
     }
     if (force || p < 0.1 || before < 0.1) cue.style.opacity = String(1 - smooth(p, 0, 0.1));
-    if (force || p < 0.36 || before < 0.36)
-      letters.forEach(({ el, dx, dy }, i) => {
-        const t = smooth(p, (i % 4) * 0.012, 0.315 + (i % 4) * 0.012);
-        el.style.transform =
-          'translate(' +
-          dx * t +
-          'px,' +
-          (dy * t - Math.sin(t * Math.PI) * height * 0.045) +
-          'px) rotate(' +
-          (i < 8 ? ((i % 3) - 1) * 2 * (1 - t) : 0) +
-          'deg) scale(' +
-          (1 - t) +
-          ')';
+    if (!motion.length && (force || p < 0.36 || before < 0.36)) {
+      letters.forEach((letter, i) => {
+        letter.el.style.transform = letterTransform(letter, i, height, p);
       });
+    }
 
     const { x, y, cameraY, scale, stretch, distance } = dropPose(p, geometry);
-    world.style.transform = cameraY ? `translate3d(0, ${-cameraY}px, 0)` : '';
+    if (!motion.length) world.style.transform = cameraY ? `translate3d(0, ${-cameraY}px, 0)` : '';
     const nextOpacity = smooth(p, fallStart, 0.46);
     if (nextOpacity !== shoreOpacity) {
       shoreOpacity = nextOpacity;
@@ -205,7 +211,12 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   window.addEventListener('scroll', schedule, { passive: true, signal });
   reduced.addEventListener('change', measure, { signal });
   touch.addEventListener('change', measure, { signal });
-  document.fonts.addEventListener('loadingdone', measure, { signal });
+  // Uma fonte já disponível foi considerada na medição inicial.
+  if (!document.fonts.check('900 1em Fraunces') || !document.fonts.check('400 1em "DM Sans"')) {
+    document.fonts.ready.then(() => {
+      if (!signal.aborted) measure();
+    });
+  }
   // A barra do navegador móvel redimensiona durante o scroll: meça só quando estabilizar.
   const sizes = new Map<Element, string>();
   const observer = new ResizeObserver((entries) => {
@@ -229,9 +240,13 @@ function connectJourney(root: HTMLElement, sections: Sections) {
         : track.getBoundingClientRect().top +
           scrollY +
           (reduced.matches ? track.offsetHeight : range),
-    sync: measure,
+    sync: (remeasure = true) => {
+      if (remeasure || resizeTimer) measure();
+      else render(true);
+    },
   };
   return () => {
+    motion.forEach((animation) => animation.cancel());
     sections.journey = undefined;
     window.clearTimeout(settleTimer);
     window.clearTimeout(resizeTimer);
