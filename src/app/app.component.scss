@@ -63,3 +63,9 @@
   fill: var(--title);
   filter: drop-shadow(0 0 7px #fff0cc45);
 }
+
+@media (pointer: coarse) {
+  #drop {
+    filter: none;
+  }
+}

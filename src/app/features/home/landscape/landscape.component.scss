@@ -83,7 +83,7 @@
 
 // Em telas de toque, preserve a floresta e alterne quais copas recebem vento.
 @media (pointer: coarse) {
-  #ridges g:nth-child(2n) > .tree, .star:nth-child(2n) {
+  #ridges g:not(:nth-child(6n)) > .tree, .star:nth-child(2n) {
     animation: none;
   }
 }

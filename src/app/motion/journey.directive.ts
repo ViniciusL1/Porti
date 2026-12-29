@@ -84,8 +84,11 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   let shapeDistance = -1;
   function settle() {
     settleTimer = 0;
+    const offset = window.scrollY - trackTop;
+    if (previous === 1 && about.inert) about.inert = false;
+    stage.classList.toggle('away', previous === 1);
     stage.classList.remove('travelling');
-    if (previous > impactProgress && previous < 1) about.classList.add('onscreen');
+    about.classList.toggle('onscreen', previous > impactProgress && offset < aboutEnd);
   }
 
   function render(force = false) {
@@ -104,15 +107,15 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const p = easing ? target + pending * Math.exp(-elapsed / 48) : target;
     lastTime = easing ? now : 0;
     if (easing) schedule();
-    const away = staticView ? offset >= height : p === 1;
-    stage.classList.toggle('away', away);
-    // Uma sequência de scroll congela o fundo na fase atual, sem reiniciar suas animações.
-    if (p !== previous || force || stage.classList.contains('travelling')) {
-      if (settleTimer) window.clearTimeout(settleTimer);
+    // Não reative dezenas de animações a cada inversão nos limites da queda.
+    // A posição da gota continua acompanhando o scroll sem esperar pelo timer.
+    if (force || staticView || p !== previous) {
+      window.clearTimeout(settleTimer);
       settleTimer = 0;
-      const moving = !staticView && p > 0 && p < 1 && !force;
+      const moving = !force && !staticView;
+      if (!moving) stage.classList.toggle('away', staticView ? offset >= height : p === 1);
       stage.classList.toggle('travelling', moving);
-      if (moving && !easing) settleTimer = window.setTimeout(settle, 220);
+      if (moving && !easing) settleTimer = window.setTimeout(settle, 160);
     }
     sections.insideLake.set(staticView ? offset >= height * 0.55 : p >= 0.86);
     const inAbout = offset < aboutEnd && (staticView ? offset > 0 : p > impactProgress);
@@ -124,8 +127,11 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const before = previous;
     previous = p;
     if (force || p > impactProgress || before > impactProgress) {
-      about.style.visibility = staticView || p > impactProgress ? 'visible' : 'hidden';
-      const locked = !staticView && p < 1;
+      // No toque, feche o recorte sem invalidar a visibilidade herdada por todo o About.
+      const visible = staticView || touch.matches || p > impactProgress;
+      about.style.visibility = visible ? 'visible' : 'hidden';
+      // No toque, libere o perfil ao estabilizar a onda. O menu sempre sincroniza de imediato.
+      const locked = !staticView && (p < 1 || (touch.matches && !force && about.inert));
       if (about.inert !== locked) about.inert = locked;
     }
     if (force || p < 0.1 || before < 0.1) cue.style.opacity = String(1 - smooth(p, 0, 0.1));
@@ -172,7 +178,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
     const waveGeometry = { ...geometry, height: height + range - impactOffset };
     wave.style.visibility = expansion > 0 && expansion < 1 ? 'visible' : 'hidden';
     if (expansion === 0 || expansion === 1) {
-      about.style.clipPath = 'none';
+      about.style.clipPath = !staticView && touch.matches && expansion === 0 ? 'circle(0px)' : 'none';
       return;
     }
 
@@ -198,6 +204,7 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   }
   window.addEventListener('scroll', schedule, { passive: true, signal });
   reduced.addEventListener('change', measure, { signal });
+  touch.addEventListener('change', measure, { signal });
   document.fonts.addEventListener('loadingdone', measure, { signal });
   // A barra do navegador móvel redimensiona durante o scroll: meça só quando estabilizar.
   const sizes = new Map<Element, string>();

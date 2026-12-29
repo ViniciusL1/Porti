@@ -1,10 +1,12 @@
-﻿import { seededRandom } from '../../../shared/seeded-random';
+import { seededRandom } from '../../../shared/seeded-random';
 export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortSignal) {
   const random = seededRandom(713);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ridges = stage.querySelector<SVGGElement>('#ridges')!;
-  const tufts = Array.from({ length: 44 }, (_, i) => {
-    const depth = i / 44;
+  const coarse = matchMedia('(pointer: coarse)');
+  const count = coarse.matches ? 24 : 44;
+  const tufts = Array.from({ length: count }, (_, i) => {
+    const depth = i / count;
     const x = i % 2 ? random() * 459 : 1440 - random() * 259;
     const edge = Math.min(x, 1440 - x);
     const y = 859 + depth * 61 + edge * 0.03;
@@ -23,13 +25,12 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
     return { x, depth, stems, path };
   });
   let lastGust = -1;
-  const touch = matchMedia('(pointer: coarse)').matches;
   function bend(t: number) {
     const gust = Math.pow(Math.max(0, Math.sin(t * 0.35) * 0.73 + Math.sin(t * 0.17) * 0.27), 4);
     // Só propague mudanças perceptíveis para a floresta inteira.
     const gustStep = Math.round(gust * 20);
     // No toque, evita recalcular o estilo de todas as árvores.
-    if (!touch && gustStep !== lastGust) {
+    if (!coarse.matches && gustStep !== lastGust) {
       ridges.style.setProperty('--gust', String(gustStep / 20));
       lastGust = gustStep;
     }
@@ -55,7 +56,6 @@ export function startWind(group: SVGGElement, stage: HTMLElement, signal: AbortS
 
   let frame = 0,
     last = 0;
-  const coarse = matchMedia('(pointer: coarse)');
   function update(now: number) {
     if (now - last >= (coarse.matches ? 75 : 50)) {
       elapsed += Math.min(now - last, 100) / 1000;

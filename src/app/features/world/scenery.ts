@@ -15,6 +15,7 @@ function add(
 export function dress(root: HTMLElement) {
   const q = (s: string) => root.querySelector(s)!;
   const rand = seededRandom(138);
+  const compact = matchMedia('(pointer: coarse)').matches;
   function scatter(
     selector: string,
     count: number,
@@ -35,9 +36,9 @@ export function dress(root: HTMLElement) {
     }),
   );
   for (const [id, n] of [
-    ['#specks', 103],
+    ['#specks', compact ? 48 : 103],
     ['#motes', 32],
-    ['#sparks', 12],
+    ['#sparks', compact ? 4 : 12],
   ] as const)
     scatter(id, n, (g, i) => {
       const fire = id === '#sparks';
@@ -98,13 +99,14 @@ export function dress(root: HTMLElement) {
   q('#nearwood').append(near);
   // Cada faixa compartilha uma animação, mantendo fases distintas na água.
   const bands = new Map<number, SVGElement>();
-  scatter('#reflections', 120, (g, i) => {
+  scatter('#reflections', compact ? 54 : 120, (g, i) => {
     const t = rand();
-    const x = i < 44 ? 975 + (rand() - 0.5) * (55 + 240 * t) : rand() * 1440;
+    const lit = i < (compact ? 20 : 44);
+    const x = lit ? 975 + (rand() - 0.5) * (55 + 240 * t) : rand() * 1440;
     const width = rand() * 66 + 3;
     const thickness = rand() * 3 + 0.4;
     const opacity = rand() * 0.68;
-    const phase = Math.floor(rand() * 8);
+    const phase = Math.floor(rand() * (compact ? 3 : 8));
     let band = bands.get(phase);
     if (!band) {
       band = add(g, 'g', { class: 'glint', style: 'animation-delay:-' + phase + 's' });
@@ -112,12 +114,12 @@ export function dress(root: HTMLElement) {
     }
     add(band, 'path', {
       d: 'M' + x + ' ' + (538 + 145 * t) + 'h' + width,
-      stroke: i < 44 ? '#ffe6a2' : 'var(--cloud)',
+      stroke: lit ? '#ffe6a2' : 'var(--cloud)',
       'stroke-width': thickness,
       opacity,
     });
   });
-  scatter('#sedges', 85, (g, i) => {
+  scatter('#sedges', compact ? 44 : 85, (g, i) => {
     const x = rand() * 1440;
     if (x > 744 && x < 1280) return;
     add(g, 'use', {

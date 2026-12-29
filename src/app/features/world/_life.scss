@@ -110,10 +110,10 @@
       translate: 23px -130px;
     }
   }
-  // Conserve a densidade da ilustração com menos animações no celular.
+  // No toque, apenas parte das partículas e hastes precisa se mover.
   @media (pointer: coarse) {
-    .dust:not(:nth-child(5n)),
-    .swaying:nth-child(even) {
+    .dust:not(:nth-child(10n)),
+    .swaying:not(:nth-child(6n)) {
       animation: none;
     }
   }

@@ -66,15 +66,25 @@ export function connect(
   let lastClimb = -1;
   let prepared = false;
   let wakeAt = -Infinity;
+  let scrollPosition = window.scrollY;
+  let start = 0;
+  let span = 0;
+  let height = 0;
   function paint() {
     frame = 0;
-    if (window.scrollY < wakeAt) return;
-    const box = root.getBoundingClientRect();
-    const height = camera.offsetHeight;
+    if (scrollPosition < wakeAt) return;
+    // O cenário tem dimensões fixas entre redimensionamentos.
+    if (lastProgress < 0) {
+      const box = root.getBoundingClientRect();
+      start = box.top + scrollPosition;
+      span = box.height;
+      height = camera.offsetHeight;
+    }
+    const top = start - scrollPosition;
     const p =
-      reduce.matches || box.height <= height
+      reduce.matches || span <= height
         ? 1
-        : clamp((Math.min(0, innerHeight - height) - box.top) / (box.height - height));
+        : clamp((Math.min(0, innerHeight - height) - top) / (span - height));
 
     const a = reduce.matches ? 1 : segment(p, 0, 0.36);
     const turn = reduce.matches ? 0 : segment(p, 0.46, 0.71);
@@ -84,7 +94,7 @@ export function connect(
     const visibleSection = reduce.matches
       ? ascent.getBoundingClientRect().top < innerHeight * 0.5
         ? 'contact'
-        : box.top < innerHeight * 0.5
+        : top < innerHeight * 0.5
           ? 'projects'
           : null
       : contactReady
@@ -93,9 +103,9 @@ export function connect(
           ? 'projects'
           : null;
     sections.farSide.set(visibleSection);
-    sections.inTransit.set(!reduce.matches && !roomReady && !contactReady && box.top <= 0);
+    sections.inTransit.set(!reduce.matches && !roomReady && !contactReady && top <= 0);
     // A mesma medição cobre a aproximação por scroll e os saltos pelo menu.
-    if (!prepared && box.top <= innerHeight * 2) {
+    if (!prepared && top <= innerHeight * 2) {
       camera.classList.add('prepared');
       dress(root);
       prepared = true;
@@ -104,10 +114,10 @@ export function connect(
     camera.classList.toggle('moving', !reduce.matches && p > deskStop && p < 0.99);
     approach.classList.toggle(
       'quiet',
-      box.top > innerHeight || turn > 0 || (reduce.matches && box.top < -height),
+      top > innerHeight || turn > 0 || (reduce.matches && top < -height),
     );
-    ascent.classList.toggle('quiet', reduce.matches ? box.top + height > innerHeight : b < 0.55);
-    wakeAt = box.top > innerHeight * 2 ? window.scrollY + box.top - innerHeight * 2 : -Infinity;
+    ascent.classList.toggle('quiet', reduce.matches ? top + height > innerHeight : b < 0.55);
+    wakeAt = top > innerHeight * 2 ? start - innerHeight * 2 : -Infinity;
     if (p === lastProgress) return;
     const force = lastProgress < 0;
     lastProgress = p;
@@ -142,6 +152,9 @@ export function connect(
     if (invite.inert === contactReady) invite.inert = !contactReady;
   }
   function queue() {
+    // Ler antes de o quadro da gota alterar estilos e invalidar o layout.
+    scrollPosition = window.scrollY;
+    if (scrollPosition < wakeAt) return;
     if (!frame) frame = requestAnimationFrame(paint);
   }
   window.addEventListener('scroll', queue, { passive: true, signal });
@@ -172,6 +185,7 @@ export function connect(
       cancelAnimationFrame(frame);
       wakeAt = -Infinity;
       lastProgress = -1;
+      scrollPosition = window.scrollY;
       paint();
     },
   };
