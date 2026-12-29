@@ -1,7 +1,7 @@
-﻿<header
+<header
   [class.light]="light()"
   [class.inner]="!light() && sectionsState.current() !== 'home'"
-  [class.busy]="wipe.busy"
+  [class.busy]="pending() !== null"
 >
   <nav [attr.aria-label]="text().menu">
     @for (id of items; track id) {

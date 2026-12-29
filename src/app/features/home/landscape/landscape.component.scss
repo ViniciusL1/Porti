@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: contents;
 }
 #lunar,
@@ -89,7 +89,7 @@
 }
 
 // Congela o cenário durante a transição e quando ele está fora da tela.
-:host-context(.travelling) *,
-:host-context(.away) * {
+:host-context(.travelling) :is(.star, .tree, .flow, .cloud, #meteor),
+:host-context(.away) :is(.star, .tree, .flow, .cloud, #meteor) {
   animation-play-state: paused !important;
 }

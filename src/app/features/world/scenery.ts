@@ -1,4 +1,4 @@
-﻿import { seededRandom } from '../../shared/seeded-random';
+import { seededRandom } from '../../shared/seeded-random';
 const ns = 'http://www.w3.org/2000/svg';
 
 function add(
@@ -55,27 +55,37 @@ export function dress(root: HTMLElement) {
           's',
       });
     });
-  // Amostre as curvas fora do DOM para evitar recalcular o SVG a cada árvore.
-  const near = document.createDocumentFragment();
-  const far = document.createDocumentFragment();
+  // Uma silhueta por encosta, sem uma árvore de instâncias SVG para cada pinheiro.
+  const fir = Array.from((q('#fir') as SVGPolygonElement).points);
   for (const [group, source, size] of [
-    [far, q('#farcrest'), 0.16],
-    [near, q('#headland'), 0.3],
+    ['#farwood', q('#farcrest'), 0.16],
+    ['#nearwood', q('#headland'), 0.3],
   ] as const) {
     const d = source.cloneNode(false) as SVGPathElement;
     const len = d.getTotalLength();
-    for (let i = 0; i < 310 && i * 5 <= len; i++) {
-      if (Math.sin(i * 0.1) < -0.67) continue;
-      const p = d.getPointAtLength(i * 5);
-      if (p.y > 523 || (p.x < 830 && p.x > 730)) continue;
-      const scale = size * (0.32 + rand());
-      add(group, 'use', {
-        href: '#fir',
-        transform:
-          'translate(' + p.x + ' ' + (p.y + 6) + ') scale(' + scale + ')',
-      });
+    let forest = '';
+    let start = d.getPointAtLength(0);
+    // Interpole seis árvores por trecho em vez de percorrer a curva para cada uma.
+    for (let distance = 0; distance < Math.min(1550, len); distance += 30) {
+      const span = Math.min(30, len - distance);
+      const end = d.getPointAtLength(distance + span);
+      for (let step = 0; step < span && distance + step < 1550; step += 5) {
+        if (Math.sin((distance + step) / 50) < -0.67) continue;
+        const x = start.x + (end.x - start.x) * (step / span);
+        const y = start.y + (end.y - start.y) * (step / span);
+        if (y > 523 || (x < 830 && x > 730)) continue;
+        const scale = size * (0.32 + rand());
+        forest += 'M';
+        for (const point of fir) {
+          forest += (x + point.x * scale).toFixed(1) + ' ' + (y + 6 + point.y * scale).toFixed(1) + ' ';
+        }
+        forest += 'Z';
+      }
+      start = end;
     }
+    add(q(group), 'path', { d: forest });
   }
+  const near = document.createDocumentFragment();
   for (const [x, y, s] of [
     [1122, 446, 1.11],
     [1150, 431, 0.78],
@@ -85,18 +95,26 @@ export function dress(root: HTMLElement) {
       href: '#fir',
       transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')',
     });
-  q('#farwood').append(far);
   q('#nearwood').append(near);
+  // Cada faixa compartilha uma animação, mantendo fases distintas na água.
+  const bands = new Map<number, SVGElement>();
   scatter('#reflections', 120, (g, i) => {
-    const t = rand(),
-      x = i < 44 ? 975 + (rand() - 0.5) * (55 + 240 * t) : rand() * 1440;
-    add(g, 'path', {
-      d: 'M' + x + ' ' + (538 + 145 * t) + 'h' + (rand() * 66 + 3),
+    const t = rand();
+    const x = i < 44 ? 975 + (rand() - 0.5) * (55 + 240 * t) : rand() * 1440;
+    const width = rand() * 66 + 3;
+    const thickness = rand() * 3 + 0.4;
+    const opacity = rand() * 0.68;
+    const phase = Math.floor(rand() * 8);
+    let band = bands.get(phase);
+    if (!band) {
+      band = add(g, 'g', { class: 'glint', style: 'animation-delay:-' + phase + 's' });
+      bands.set(phase, band);
+    }
+    add(band, 'path', {
+      d: 'M' + x + ' ' + (538 + 145 * t) + 'h' + width,
       stroke: i < 44 ? '#ffe6a2' : 'var(--cloud)',
-      'stroke-width': rand() * 3 + 0.4,
-      opacity: rand() * 0.68,
-      class: 'glint',
-      style: 'animation-delay:-' + rand() * 7 + 's',
+      'stroke-width': thickness,
+      opacity,
     });
   });
   scatter('#sedges', 85, (g, i) => {

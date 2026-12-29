@@ -1,4 +1,4 @@
-﻿import { smooth } from '../../motion/liquid';
+import { smooth } from '../../motion/liquid';
 type Point = [number, number];
 interface Stop {
   x: number;
@@ -17,10 +17,8 @@ export function createStory(about: HTMLElement) {
   const outline = find('portraitInk');
   const ink = find('ink');
   const bed = find('bed');
-  const original = about.querySelector<SVGPathElement>('#rock')!;
-  const perimeter = original.getTotalLength();
   const diver = about.querySelector<HTMLElement>('.diver')!;
-  outline.style.strokeDasharray = String(perimeter);
+  outline.style.strokeDasharray = '1';
   const stops = [...about.querySelectorAll<HTMLElement>('.work li'), find('degree')];
   let strokes: { path: SVGPathElement; from: number; to: number }[] = [];
   let entries: Stop[] = [];
@@ -68,6 +66,8 @@ export function createStory(about: HTMLElement) {
     const targetY = mobile
       ? (photo.y + photo.h + relative(about.querySelector('.summary')!).y) / 2
       : height * 0.82;
+    const positions = stops.map(relative);
+    const convergence = relative(about.querySelector<HTMLElement>('.skills')!).y - 115;
     anchor.classList.toggle('edge', !mobile && header.h > targetY - 20);
     const honey = 'var(--honey)',
       jade = 'var(--jade)';
@@ -92,8 +92,8 @@ export function createStory(about: HTMLElement) {
       ? `M${x} ${y} Q${margin} ${y} ${margin} ${y + 36} L${margin} ${forkY - 93} C${margin} ${forkY - 33} ${c - 12} ${forkY - 66} ${c} ${forkY}`
       : `M${x} ${y} C${x + 11} ${forkY - 18} ${c - 16} ${forkY - 51} ${c} ${forkY}`;
     drawBranch(stem, honey, -height * 0.1, 25);
-    entries = stops.map((el) => {
-      const point = relative(el);
+    entries = stops.map((el, index) => {
+      const point = positions[index];
       const study = el.id === 'degree';
       const px = mobile
         ? study
@@ -109,7 +109,6 @@ export function createStory(about: HTMLElement) {
       last = entries[entries.length - 2],
       school = entries[entries.length - 1];
     const junction: Point = [c, forkY];
-    const convergence = relative(about.querySelector<HTMLElement>('.skills')!).y - 115;
     function segment(
       [ax, ay]: Point,
       [bx, by]: Point,
@@ -190,7 +189,7 @@ export function createStory(about: HTMLElement) {
     lastScroll = scroll;
     const amount = (a: number, b: number) => (staticView ? 1 : smooth(scroll, a, b));
 
-    outline.style.strokeDashoffset = String(perimeter * (1 - amount(-height * 0.14, 50)));
+    outline.style.strokeDashoffset = String(1 - amount(-height * 0.14, 50));
     for (const { path, from, to } of strokes) {
       path.style.strokeDashoffset = String(1 - amount(from, Math.max(from + 25, to)));
     }

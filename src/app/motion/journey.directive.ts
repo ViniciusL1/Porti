@@ -1,4 +1,4 @@
-﻿import { Sections } from '../navigation/sections';
+import { Sections } from '../navigation/sections';
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, NgZone } from '@angular/core';
 import { createStory } from '../features/about/trails';
 import {
@@ -50,16 +50,13 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   let geometry: StageGeometry;
   let letters: { el: HTMLElement; dx: number; dy: number }[] = [];
   function measure() {
+    pieces.forEach((el) => (el.style.transform = ''));
     const width = stage.clientWidth,
       height = stage.clientHeight;
     trackTop = track.getBoundingClientRect().top + window.scrollY;
     range = track.offsetHeight - height;
     aboutEnd = about.offsetHeight + (reduced.matches ? track.offsetHeight : range);
     const sourceY = height * 0.46;
-    geometry = { width, height, ...story.measure(width, height) };
-    landing.style.left = geometry.targetX + 'px';
-    landing.style.top = geometry.targetY + cameraTravel(height) + 'px';
-    pieces.forEach((el) => (el.style.transform = ''));
     // As letras estão no cenário, que pode já ter subido durante um resize.
     const box = world.getBoundingClientRect();
     letters = Array.from(pieces, (el) => {
@@ -70,6 +67,9 @@ function connectJourney(root: HTMLElement, sections: Sections) {
         dy: sourceY - (r.top - box.top + r.height / 2),
       };
     });
+    geometry = { width, height, ...story.measure(width, height) };
+    landing.style.left = geometry.targetX + 'px';
+    landing.style.top = geometry.targetY + cameraTravel(height) + 'px';
     render(true);
   }
 
@@ -198,7 +198,15 @@ function connectJourney(root: HTMLElement, sections: Sections) {
   reduced.addEventListener('change', measure, { signal });
   document.fonts.addEventListener('loadingdone', measure, { signal });
   // A barra do navegador móvel redimensiona durante o scroll: meça só quando estabilizar.
-  const observer = new ResizeObserver(() => {
+  const sizes = new Map<Element, string>();
+  const observer = new ResizeObserver((entries) => {
+    let changed = false;
+    for (const { target, contentRect } of entries) {
+      const size = contentRect.width + 'x' + contentRect.height;
+      if (sizes.has(target) && sizes.get(target) !== size) changed = true;
+      sizes.set(target, size);
+    }
+    if (!changed) return;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(measure, 160);
   });

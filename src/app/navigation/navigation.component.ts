@@ -1,4 +1,4 @@
-﻿import {
+import {
   Component,
   ChangeDetectionStrategy,
   inject,
@@ -49,7 +49,7 @@ export class NavigationComponent {
     viewChild.required<ElementRef<HTMLDivElement>>('wipeLayer');
   private readonly paths =
     viewChildren<ElementRef<SVGPathElement>>('indicator');
-  private readonly pending = signal<Section | null>(null);
+  protected readonly pending = signal<Section | null>(null);
   readonly active = computed(
     () => this.pending() ?? this.sectionsState.current(),
   );

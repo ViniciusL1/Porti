@@ -1,4 +1,4 @@
-﻿#expansion {
+#expansion {
   .room {
     isolation: isolate;
   }
@@ -323,19 +323,6 @@
       0 0 0 4px #766360,
       10px 0 14px #ffe7bc49;
   }
-  .slate:after {
-    content: "";
-    position: absolute;
-    bottom: -16px;
-    left: 0;
-    width: 37px;
-    height: 6px;
-    border-radius: 2px;
-    transform: rotate(-2deg);
-  }
-  .slate.empty:after {
-    bottom: -30px;
-  }
   .slate:before {
     content: "";
     position: absolute;
@@ -351,31 +338,39 @@
     }
   }
   @media (max-width: 760px) and (orientation: portrait) {
-    .studio #keyboard {
-      transform: translateY(-42px);
-    }
-    .monitor {
-      width: 76%;
-      max-width: 51svh;
-    }
-    .terminal .arrow {
-      width: 34%;
-      transform: rotate(95deg);
-      position: absolute;
-      top: 22%;
-      right: -5%;
-    }
-    .terminal .chalk {
-      font-size: clamp(14px, 1.85svh, 18px);
-    }
-    .terminal .welcome h2 {
-      font-size: clamp(27px, 7vw, 42px);
-    }
     .terminal .slate {
-      margin-top: 1em;
+      min-width: 0;
+      max-height: 100%;
+      overflow: auto;
+      padding: 5px 1px;
+    }
+    .terminal .chalk h2 {
+      font-size: 2em;
     }
     .terminal .slate.empty {
-      margin-top: 5svh;
+      overflow: visible;
+    }
+    @container (max-width: 250px) {
+      .tools {
+        padding-inline: 0;
+        gap: 0;
+      }
+      .tools span {
+        font-size: 12px;
+      }
+    }
+    .terminal .arrow {
+      width: min(30%, 13svh);
+      transform: translateY(-50%) rotate(95deg);
+      position: absolute;
+      top: 48%;
+      right: -3%;
+    }
+    .terminal .chalk {
+      font-size: clamp(14px, min(4vw, 1.85svh), 18px);
+    }
+    .terminal .welcome h2 {
+      font-size: clamp(24px, 6.5vw, 42px);
     }
     .terminal .sketch {
       max-width: 290px;
@@ -386,11 +381,8 @@
     }
   }
   @media (max-height: 740px) and (orientation: portrait) {
-    .studio #keyboard {
-      transform: translateY(-104px);
-    }
-    .terminal .slate {
-      margin: 0;
+    .terminal .chalk {
+      line-height: 1.24;
     }
     .terminal .chalk p,
     .sketch {
@@ -404,6 +396,23 @@
     }
     .terminal .chalk h2 {
       font-size: 2em;
+    }
+  }
+
+  @media (max-height: 360px) and (orientation: landscape) {
+    .terminal {
+      padding: 4px 8px;
+    }
+    .terminal .chalk {
+      font-size: 13px;
+      line-height: 1.18;
+    }
+    .terminal .chalk p,
+    .sketch {
+      margin: 0.24em 0;
+    }
+    .terminal .welcome h2 {
+      font-size: 22px;
     }
   }
 }

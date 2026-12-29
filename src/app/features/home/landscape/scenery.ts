@@ -1,4 +1,4 @@
-﻿import { seededRandom } from '../../../shared/seeded-random';
+import { seededRandom } from '../../../shared/seeded-random';
 const ridges = [
   {
     curve: 'M0 489 C220 429 290 663 574 646 S720 592 932 595 S1274 375 1440 473',
@@ -27,29 +27,50 @@ const ridges = [
 
 export function buildScenery(portrait: boolean) {
   const random = seededRandom(91);
-  const stars = Array.from({ length: 137 }, () => {
-    const x = random() * 1440,
-      y = random() * 510;
-    if (portrait ? y > 165 && y < 385 : x > 138 && x < 848 && y > 122 && y < 478) return null;
-    return {
-      transform: `translate(${x} ${y}) scale(${random() * 0.74 + 0.17})`,
-      delay: -random() * 9,
-      duration: 3 + random() * 6,
-    };
-  }).filter((star) => star !== null);
+  // O brilho varia por grupo para limitar o número de animações simultâneas.
+  const stars = Array.from({ length: 12 }, (_, i) => ({
+    d: '',
+    delay: -(i * 3.7) % 9,
+    duration: 3 + i * 0.5,
+  }));
+  for (let i = 0; i < 137; i++) {
+    const x = random() * 1440;
+    const y = random() * 510;
+    if (portrait ? y > 165 && y < 385 : x > 138 && x < 848 && y > 122 && y < 478) continue;
+    const r = random() * 0.74 + 0.17;
+    const phase = Math.floor(random() * 4);
+    const speed = Math.floor(random() * 3);
+    const star = stars[phase * 3 + speed];
+    star.d += `M${x} ${y - 9 * r}q${r} ${9 * r} ${7 * r} ${9 * r}` +
+      `q${-7 * r} ${r} ${-7 * r} ${9 * r}q${-r} ${-9 * r} ${-7 * r} ${-9 * r}` +
+      `q${7 * r} ${-r} ${7 * r} ${-9 * r}Z`;
+  }
   const flows = Array.from({ length: 6 }, (_, i) => ({
     duration: 4 + i * 1.55,
     delay: -random() * 6,
-    lines: Array.from({ length: 34 }, () => {
-      const y = random() * 216;
-      return {
-        d: `M${536 + random() * 329} ${623 + y}q${3 + y * 0.05} -1 ${4 + random() * y * 0.34} 0`,
-        color: random() > 0.31 ? '#fff1c4' : 'var(--mid)',
-        opacity: 0.09 + random() * 0.37,
-        width: 0.6 + y * 0.008,
-      };
-    }),
+    // Reflexos da mesma corrente compartilham traçado e animação.
+    lines: buildReflections(),
   }));
+  function buildReflections() {
+    const paths = new Map<number, { d: string; color: string; opacity: number; width: number }>();
+    for (let i = 0; i < 34; i++) {
+      const y = random() * 216;
+      const d = `M${536 + random() * 329} ${623 + y}q${3 + y * 0.05} -1 ${4 + random() * y * 0.34} 0`;
+      const bright = random() > 0.31;
+      const intensity = Math.floor(random() * 3);
+      const depth = Math.floor(y / 108);
+      const key = (bright ? 6 : 0) + depth * 3 + intensity;
+      const line = paths.get(key);
+      if (line) line.d += d;
+      else paths.set(key, {
+        d,
+        color: bright ? '#fff1c4' : 'var(--mid)',
+        opacity: 0.15 + intensity * 0.123,
+        width: 1 + depth * 0.86,
+      });
+    }
+    return Array.from(paths.values());
+  }
   // Distribuição por distância real ao longo de cada curva de nível.
   const layers = ridges.map(({ curve, shade, size, clusters }) => {
     const contour = document.createElementNS('http://www.w3.org/2000/svg', 'path');

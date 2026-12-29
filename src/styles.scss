@@ -1,4 +1,4 @@
-﻿@use './app/features/world/world';
+@use './app/features/world/world';
 @font-face {
   font-family: Fraunces;
   font-weight: 900;
@@ -75,8 +75,7 @@ h3 {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
-#stage.travelling .horizon *,
-#stage.away *,
+#stage:is(.travelling, .away) :is(.ear, .tail, .eyes, .chest, #look),
 .hidden-tab * {
   animation-play-state: paused !important;
 }

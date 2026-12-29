@@ -1,4 +1,4 @@
-﻿import { dress } from './scenery';
+import { dress } from './scenery';
 import { Sections } from '../../navigation/sections';
 import { clamp, smooth as segment } from '../../motion/liquid';
 import { WorldState } from '../../core/environment/world-state';
@@ -24,15 +24,17 @@ export function connect(
   const q = (s: string) => root.querySelector<HTMLElement>(s)!;
   const room = q('.room'),
     gate = q('.passage'),
+    veil = q('.water-veil'),
+    stone = q('.stone'),
     lake = q('.lake'),
     exit = q('.exit'),
     invite = q('.invite');
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   function sync() {
+    const aspect = (1.6 * lake.offsetHeight) / lake.offsetWidth;
     const { palette, night, x, y } = state.light();
     for (const [key, value] of palette) root.style.setProperty('--' + key, value);
     root.style.setProperty('--night', String(night));
-    const aspect = (1.6 * lake.offsetHeight) / lake.offsetWidth;
     const compact = matchMedia('(max-width:760px) and (orientation:portrait)').matches;
     function place(selector: string, x: number, y: number, scale: number, rotation = 0) {
       q(selector).setAttribute(
@@ -62,6 +64,7 @@ export function connect(
     frame = 0;
     if (window.scrollY < wakeAt) return;
     const box = root.getBoundingClientRect();
+    const width = camera.clientWidth;
     const height = camera.offsetHeight;
     const p =
       reduce.matches || box.height <= height
@@ -102,8 +105,8 @@ export function connect(
     if (p === lastProgress) return;
     lastProgress = p;
     // Two walls meet at a shared edge. Their angle follows the camera's field of view.
-    const depth = camera.clientWidth * 1.15;
-    const angle = 2 * Math.atan(camera.clientWidth / (2 * depth));
+    const depth = width * 1.15;
+    const angle = 2 * Math.atan(1 / 2.3);
     const zoom = 1 + 0.095 * Math.sin(Math.PI * turn) ** 2;
 
     function face(element: HTMLElement, rotation: number) {
@@ -117,16 +120,16 @@ export function connect(
     approach.style.visibility = turn === 1 ? 'hidden' : '';
     ascent.style.visibility = !reduce.matches && turn === 0 ? 'hidden' : '';
     jamb.style.opacity = String(Math.min(segment(turn, 0, 0.1), 1 - segment(turn, 0.9, 1)));
-    gate.style.setProperty('--water', String(1 - segment(a, 0, 0.55)));
-    gate.hidden = a === 1;
-    gate.style.setProperty('--deep', String(1 + 2 * a * a));
+    veil.style.opacity = String(1 - segment(a, 0, 0.55));
+    if (gate.hidden !== (a === 1)) gate.hidden = a === 1;
+    stone.style.transform = 'scale(' + (1 + 2 * a * a) + ')';
     gate.style.opacity = String(1 - segment(a, 0.7, 1));
-    room.inert = !roomReady;
-    exit.hidden = b === 1;
+    if (room.inert === roomReady) room.inert = !roomReady;
+    if (exit.hidden !== (b === 1)) exit.hidden = b === 1;
     exit.style.transform = 'translateY(' + (-7 + b * 127) + '%) scaleY(1.15)';
     lake.style.transform = 'translateY(' + -18 * (1 - b) + '%) scale(' + (1.32 - 0.32 * b) + ')';
     invite.style.opacity = String(clamp((b - 0.56) / 0.38));
-    invite.inert = !contactReady;
+    if (invite.inert === contactReady) invite.inert = !contactReady;
   }
   function queue() {
     if (!frame) frame = requestAnimationFrame(paint);

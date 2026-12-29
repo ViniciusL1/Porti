@@ -1,4 +1,4 @@
-﻿import { LanguageService } from '../../core/language';
+import { LanguageService } from '../../core/language';
 import { WorldState } from '../../core/environment/world-state';
 import {
   afterNextRender,
@@ -46,9 +46,17 @@ export class HomeComponent {
           this.portrait.set(this.stage.clientWidth <= 720);
           this.updateLight();
         };
-        refresh();
         startWind(this.grass().nativeElement, this.stage, signal);
-        const observer = new ResizeObserver(refresh);
+        let width = this.stage.clientWidth;
+        let height = this.stage.clientHeight;
+        refresh();
+        const observer = new ResizeObserver(() => {
+          const stage = this.stage;
+          if (width === stage.clientWidth && height === stage.clientHeight) return;
+          width = stage.clientWidth;
+          height = stage.clientHeight;
+          refresh();
+        });
         observer.observe(this.stage);
         const clock = window.setInterval(() => {
           if (!document.hidden) this.updateLight();
@@ -72,6 +80,7 @@ export class HomeComponent {
 
   private updateLight() {
     const stage = this.stage;
+    const ratio = stage.clientWidth / stage.clientHeight;
     const light = atmosphereAt(localHour());
     this.world.light.set(light);
     const { palette, night, x, y } = light;
@@ -79,7 +88,6 @@ export class HomeComponent {
       stage.style.setProperty('--' + key, color);
     stage.style.setProperty('--night', String(night));
     stage.style.setProperty('--title', night > 0.48 ? '#fff0cc' : '#201c30');
-    const ratio = stage.clientWidth / stage.clientHeight;
     if (!ratio) return;
     const compact = this.portrait();
     const size = compact ? Math.min(0.73, ratio * 1.48) : 1;
